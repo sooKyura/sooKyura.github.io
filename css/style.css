@@ -1,1 +1,69 @@
+/* Font in stile gaming */
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap");
 
+/* Reset di base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bar-height: 96px;
+  --bar-bg: #000000;
+  --bar-text: #ffffff;
+  --page-bg: #0a0a0a;
+  --text: #e5e5e5;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--page-bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* Barra in alto */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--bar-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bar-bg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+}
+
+/* Titolo */
+.logo {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--bar-text);
+  text-decoration: none;
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.6),
+    0 0 20px rgba(255, 255, 255, 0.25);
+  transition: text-shadow 0.3s ease, letter-spacing 0.3s ease;
+}
+
+.logo:hover {
+  letter-spacing: 0.2em;
+  text-shadow:
+    0 0 8px rgba(255, 255, 255, 0.9),
+    0 0 30px rgba(255, 255, 255, 0.5);
+}
+
+/* Area contenuti */
+.content {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
