@@ -15,7 +15,9 @@
   --bar-bg: #000000;
   --bar-text: #ffffff;
   --page-bg: #0a0a0a;
+  --border: rgba(255, 255, 255, 0.12);
   --text: #e5e5e5;
+  --muted: #8a8a8a;
 }
 
 body {
@@ -35,7 +37,7 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--bar-bg);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: 1px solid var(--border);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
 }
 
@@ -65,5 +67,31 @@ body {
 .content {
   max-width: 1100px;
   margin: 0 auto;
-  padding: 32px 24px;
+  padding: 32px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------- Gioco ---------- */
+
+#game {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  background: #000;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.score {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 1.3rem;
+  color: #fff;
+}
+
+.hint {
+  font-size: 0.9rem;
+  color: var(--muted);
 }
