@@ -1,5 +1,4 @@
 
-
 // Traduzione in JavaScript di activeInference.py:
 
 const AI = (() => {
