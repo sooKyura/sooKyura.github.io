@@ -128,10 +128,10 @@ function move() {
    snake.unshift(newHead);
   const eats = newHead.x === food.x && newHead.y === food.y;
   if (eats) {
-    const before = Math.floor(score / GROW_EVERY);
-    score += POINTS_PER_FOOD;
+    const before = Math.floor(score / GROW);
+    score += POINTS;
     applesEaten++;
-    const after = Math.floor(score / GROW_EVERY);
+    const after = Math.floor(score / GROW);
     scoreText.textContent = score;
     placeObstacles();          // NUOVO: gli ostacoli cambiano posto
     food = randomFreeCell();
@@ -197,6 +197,7 @@ function draw() {
   }
 
 // Ciclo del gioco
+newGame();
 draw();
 setInterval(() => {
   move();
