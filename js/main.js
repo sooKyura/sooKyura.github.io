@@ -25,6 +25,14 @@ canvas.height = ROWS * CELL; // Pixel di altezza canvas
 const scoreText = document.getElementById("score"); // score della partita
 const infoText = document.getElementById("info");   // cosa sta facendo l'agente
 
+// Pannello "cosa pensa l'agente"
+const pannello = {
+  sente: document.getElementById("pSente"),
+  crede: document.getElementById("pCrede"),
+  decide: document.getElementById("pDecide"),
+  perche: document.getElementById("pPerche"),
+};
+
 // Direzioni: (0 su, 1 giu, 2 sinistra, 3 destra)
 const PASSI = [
   { x: 0, y: -1 },  // su
@@ -52,6 +60,8 @@ let nuovoInizio;        // true se la mela è nuova: il prior torna D
 let belief = AI.D.slice();
 let ultimaAzione = null;
 let ultimaOss = null;
+let ultimaDecisione = null;  // EFE e probabilità di ogni azione 
+let ultimaScelta = null;     // azione scelta dall'agente, prima dei vincoli
 
 function newGame() {
   snake = [
@@ -219,6 +229,8 @@ function step() {
 
   // vincoli fisici e attuatore
   const a = vincoli(aScelta, preferenze);
+  ultimaDecisione = d;
+  ultimaScelta = aScelta;
   ultimaAzione = a;
   mossaPrec = AI.mossa_effettiva(a, dir);
   const evento = applica(a);
@@ -230,10 +242,65 @@ function step() {
 function aggiornaInfo() {
   let best = 0;
   for (let i = 1; i < belief.length; i++) if (belief[i] > belief[best]) best = i;
-  infoText.textContent =
-    `Azione: ${AI.NOMI_AZIONI[ultimaAzione]}  ·  ` +
-    `Crede che la mela sia: ${AI.STATI[best]} (${Math.round(belief[best] * 100)}%)  ·  ` +
-    `Energia: ${energia}`;
+   infoText.textContent = `Energia: ${energia}`;
+   aggiornaPannello(best);
+}
+
+// PANNELLO: cosa sente, cosa crede, cosa decide, perché 
+const NOMI_BELLI = ["su", "giù", "sinistra", "destra", "radar"];
+
+function barra(etichetta, valore, testo, evidenziata) {
+  return `<div class="riga${evidenziata ? " scelta" : ""}">
+    <span class="etichetta">${etichetta}</span>
+    <span class="barra"><span style="width:${Math.round(valore * 100)}%"></span></span>
+    <span class="valore">${testo}</span>
+  </div>`;
+}
+
+function aggiornaPannello(best) {
+  // cosa sente (osservazioni)
+  const o = ultimaOss;
+  pannello.sente.innerHTML =
+    `👃 Olfatto: la mela è <b>${NOMI_BELLI[o.olfatto]}</b> <small>(giusto solo il 55% delle volte)</small><br>` +
+    (o.m === 1
+      ? `📡 Radar: la mela è <b>${NOMI_BELLI[o.radar]}</b> <small>(giusto il 95% delle volte)</small>`
+      : `📡 Radar: spento`);
+
+  // cosa crede (belief q)
+  pannello.crede.innerHTML = belief
+    .map((p, s) => barra(NOMI_BELLI[s], p, Math.round(p * 100) + "%", s === best))
+    .join("");
+
+  // cosa decide (EFE e probabilità di ogni azione)
+  const d = ultimaDecisione;
+  pannello.decide.innerHTML = AI.AZIONI
+    .map((a, i) => barra(NOMI_BELLI[a], d.pi[i], "EFE " + d.efe[i].toFixed(2), a === ultimaScelta))
+    .join("");
+
+  // perche
+  const sicurezza = Math.round(belief[best] * 100);
+  let frase;
+  if (ultimaScelta === AI.RADAR) {
+    frase = `Non è abbastanza sicuro (al massimo ${sicurezza}% su "${NOMI_BELLI[best]}"): ` +
+      `usa il <b>radar</b> per informarsi prima di muoversi. È un'<b>azione epistemica</b>: ` +
+      `il guadagno di informazione vale più del costo.`;
+  } else {
+    frase = `È sicuro al ${sicurezza}% che la mela sia "${NOMI_BELLI[best]}": ` +
+      `va <b>${NOMI_BELLI[ultimaScelta]}</b>. È un'<b>azione pragmatica</b>: ` +
+      `lo avvicina a ciò che preferisce, sentire la mela davanti.`;
+  }
+  if (ultimaAzione !== ultimaScelta) {
+    frase += `<br>⚠️ Ma la mossa scelta era impossibile (ostacolo, corpo o energia finita): ` +
+      `il mondo l'ha bloccata ed è stata eseguita <b>${NOMI_BELLI[ultimaAzione]}</b>.`;
+  }
+  pannello.perche.innerHTML = frase;
+}
+
+function svuotaPannello() {
+  pannello.sente.innerHTML = "–";
+  pannello.crede.innerHTML = "–";
+  pannello.decide.innerHTML = "–";
+  pannello.perche.innerHTML = "Premi un pulsante per far partire l'agente.";
 }
 
 // Creazione
