@@ -1,3 +1,6 @@
+
+// il mondo e il ciclo mondo -> agente -> attuatore
+
 // Campo di gioco
 const COLS = 15;  // celle orizzontali
 const ROWS = 15;  //celle verticali 
@@ -10,22 +13,45 @@ const START_OBSTACLES = 3; //ostacoli inizio game
 const OBSTACLES_PER_FOOD = 1; // ostacoli in più per ogni tot mele mangiate
 const MAX_OBSTACLES = 20; // limite massimo ostacoli
 
+const ENERGIA_INIZIALE = 20;   // energia del serpente 
+const ENERGIA_PER_MELA = 5;    // mangiare ricarica l'energia
+const VELOCITA = 150;          // millisecondi tra un passo e l'altro
+
 const canvas = document.getElementById("game"); // Cerca elemento con id="game" nel HTML e te lo restituisce
 const ctx = canvas.getContext("2d"); // Strumento per disegnare sopra al canvas in 2D (webgl per il 3D)
 canvas.width = COLS * CELL;  // Pixel di larghezza canvas 
 canvas.height = ROWS * CELL; // Pixel di altezza canvas 
 
 const scoreText = document.getElementById("score"); // score della partita
+const infoText = document.getElementById("info");   // cosa sta facendo l'agente
+
+// Direzioni: (0 su, 1 giu, 2 sinistra, 3 destra)
+const PASSI = [
+  { x: 0, y: -1 },  // su
+  { x: 0, y: 1 },   // giu
+  { x: -1, y: 0 },  // sinistra
+  { x: 1, y: 0 },   // destra
+];
 
 // Stato gioco (dopo il KO viene ripreparato per partire da zero)
 let snake;
-let dir;
-let nextDir;
+let dir;  // direzione attuale
 let score;
 let applesEaten;  // mele mangiate nella partita
 let food;
 let obstacles;
 let gameOver;   // true se sei KO
+let energia;
+let radarAttivo;   // one-shot (il radar legge solo al passo successivo)
+
+// Stato dell'agente
+let agente = null;      // null finché non si preme un pulsante
+let creaAgente = null;  // funzione che crea un agente nuovo 
+let mossaPrec;          // la mossa fatta al passo prima 
+let nuovoInizio;        // true se la mela è nuova: il prior torna D
+let belief = AI.D.slice();
+let ultimaAzione = null;
+let ultimaOss = null;
 
 function newGame() {
   snake = [
@@ -33,14 +59,21 @@ function newGame() {
     { x: 6, y: 7 },
     { x: 5, y: 7 },
   ];
-  dir = { x: 1, y: 0 };
-  nextDir = { x: 1, y: 0 };
+  dir = AI.DESTRA;
   score = 0;
   applesEaten = 0;
   scoreText.textContent = score;
   gameOver = false;
+  energia = ENERGIA_INIZIALE;
+  radarAttivo = false;
+  food = null;
+  obstacles = [];
   placeObstacles();
   food = randomFreeCell();
+  mossaPrec = dir;
+  nuovoInizio = true;
+  belief = AI.D.slice();
+  ultimaAzione = null;
 }
 
 // riposizionamento ostacoli nelle nuove posizioni
@@ -59,6 +92,7 @@ function placeObstacles() {
 function isIn(list, c) {
   return list.some((p) => p.x === c.x && p.y === c.y);
 }
+
 function randomFreeCell() {
   const head = snake[0];
   while (true) {
@@ -77,69 +111,129 @@ function randomFreeCell() {
   }
 }
 
-// Tastiera
-const KEYS = {
-  ArrowUp:    { x: 0,  y: -1 },
-  ArrowDown:  { x: 0,  y: 1 },
-  ArrowLeft:  { x: -1, y: 0 },
-  ArrowRight: { x: 1,  y: 0 },
-};
-
-// Esegue funzione quando viene premuto un tasto
-document.addEventListener("keydown", (event) => {
-  if (event.code === "Space") {
-    event.preventDefault();
-    if (gameOver) newGame();
-    return;
-  }
-  const newDir = KEYS[event.key];
-  if (!newDir) return;
-  // blocco pagina, se schiaccio la freccia la pagina rimane ferma
-  event.preventDefault();          
-  // blocco inversione a U.
-  const isOpposite = newDir.x === -dir.x && newDir.y === -dir.y;
-  if (isOpposite) return;
-  nextDir = newDir;
-});
-
-// Movimento
-function move() {
-  if (gameOver) return;
-  // applico la direzione scelta, una volta per passo
-   dir = nextDir;
-  
-  const newHead = {
-    x: snake[0].x + dir.x,
-    y: snake[0].y + dir.y,
+// Cella in cui finisce la testa facendo una mossa 
+function cellaDopo(mossa) {
+  return {
+    x: (snake[0].x + PASSI[mossa].x + COLS) % COLS,
+    y: (snake[0].y + PASSI[mossa].y + ROWS) % ROWS,
   };
- 
- // Se esce dal campo rientra dal lato opposto
-  if (newHead.x >= COLS) newHead.x = 0;
-  if (newHead.x < 0) newHead.x = COLS - 1;
-  if (newHead.y >= ROWS) newHead.y = 0;
-  if (newHead.y < 0) newHead.y = ROWS - 1;
+}
+
+// STATO NASCOSTO 
+// Dove si trova la mela rispetto alla testa (l'agente non lo vede).
+// Con i bordi passanti si usa la distanza più corta; vince l'asse più lontano.
+function statoVero() {
+  const head = snake[0];
+  const dx = ((food.x - head.x + Math.floor(COLS / 2)) % COLS + COLS) % COLS - Math.floor(COLS / 2);
+  const dy = ((food.y - head.y + Math.floor(ROWS / 2)) % ROWS + ROWS) % ROWS - Math.floor(ROWS / 2);
+  if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? AI.DESTRA : AI.SINISTRA;
+  return dy > 0 ? AI.GIU : AI.SU;
+}
+
+// MODULO SENSORIALE 
+// o_t = [olfatto] oppure [olfatto, radar]
+function osserva() {
+  const s = statoVero();
+  const olfatto = AI.scegli(AI.colonna(AI.A_OLFATTO, s), Math.random);
+  if (radarAttivo) {
+    const radar = AI.scegli(AI.colonna(AI.A_RADAR, s), Math.random);
+    radarAttivo = false; // one-shot
+    return { olfatto, radar, m: 1 };
+  }
+  return { olfatto, radar: null, m: 0 };
+}
+
+// VINCOLI FISICI POST-DECISIONE 
+function sicura(mossa) {
+  if (mossa === AI.OPPOSTA[dir]) return false;          // niente inversione a U
+  const c = cellaDopo(mossa);
+  return !isIn(obstacles, c) && !isIn(snake.slice(0, -1), c);
+}
+
+// Il metodo decide, il mondo applica i limiti fisici DOPO la decisione:
+//  - radar senza energia -> si prosegue dritto senza radar
+//  - mossa contro ostacolo/corpo -> la prossima azione preferita dall'agente
+function vincoli(a, preferenze) {
+  if (a === AI.RADAR && energia < AI.COSTO_ENERGIA[AI.RADAR]) a = dir;
+  if (sicura(AI.mossa_effettiva(a, dir))) return a;
+  for (const alt of preferenze) {
+    if (alt === AI.RADAR && energia < AI.COSTO_ENERGIA[AI.RADAR]) continue;
+    if (sicura(AI.mossa_effettiva(alt, dir))) return alt;
+  }
+  return a; // nessuna via d'uscita: KO
+}
+
+// ATTUATORE
+// Applica l'azione e fa evolvere il mondo di un passo
+// Restituisce l'evento: null, "mangiato" o "ko"
+function applica(a) {
+  energia -= AI.COSTO_ENERGIA[a];
+  if (a === AI.RADAR) radarAttivo = true;
+  dir = AI.mossa_effettiva(a, dir);
+
+  const newHead = cellaDopo(dir);
 
   // KO se tocca ostacolo o il proprio corpo (non conto la coda)
-  const body = snake.slice(0, -1);
-  if (isIn(obstacles, newHead) || isIn(body, newHead)) {
+  if (isIn(obstacles, newHead) || isIn(snake.slice(0, -1), newHead)) {
     gameOver = true;
-    return;
+    setTimeout(() => {
+      newGame();
+      if (creaAgente) agente = creaAgente(); // l'agente riparte da zero
+    }, 1500);
+    return "ko";
   }
-   snake.unshift(newHead);
+
+  snake.unshift(newHead);
   const eats = newHead.x === food.x && newHead.y === food.y;
   if (eats) {
     const before = Math.floor(score / GROW);
     score += POINTS;
     applesEaten++;
+    energia += ENERGIA_PER_MELA;
     const after = Math.floor(score / GROW);
     scoreText.textContent = score;
-    placeObstacles();          // NUOVO: gli ostacoli cambiano posto
+    placeObstacles(); // gli ostacoli cambiano posto
     food = randomFreeCell();
-
-    // cresce solo quando supera un multiplo di 100 
-    if (after > before) return; // non tolgo la coda: +1 di lunghezza
+    if (after <= before) snake.pop(); // cresce solo ogni 100 punti
+    return "mangiato";
   }
   snake.pop();
+  return null;
+}
+
+// CICLO mondo -> agente -> attuatore 
+function step() {
+  if (!agente || gameOver) return;
+
+  // il mondo produce l'osservazione
+  const o = osserva();
+  ultimaOss = o;
+
+  // l'agente aggiorna la credenza q(s)  (qui differiscono i metodi)
+  const { q } = agente.aggiorna(o, mossaPrec, nuovoInizio);
+  belief = q;
+
+  // l'agente sceglie l'azione con l'EFE (uguale per tutti i metodi)
+  const { a: aScelta, d } = AI.seleziona_azione(q, dir);
+  const preferenze = AI.AZIONI.slice().sort((x, y) => d.pi[y] - d.pi[x]);
+
+  // vincoli fisici e attuatore
+  const a = vincoli(aScelta, preferenze);
+  ultimaAzione = a;
+  mossaPrec = AI.mossa_effettiva(a, dir);
+  const evento = applica(a);
+  nuovoInizio = evento !== null;
+
+  aggiornaInfo();
+}
+
+function aggiornaInfo() {
+  let best = 0;
+  for (let i = 1; i < belief.length; i++) if (belief[i] > belief[best]) best = i;
+  infoText.textContent =
+    `Azione: ${AI.NOMI_AZIONI[ultimaAzione]}  ·  ` +
+    `Crede che la mela sia: ${AI.STATI[best]} (${Math.round(belief[best] * 100)}%)  ·  ` +
+    `Energia: ${energia}`;
 }
 
 // Creazione
@@ -183,6 +277,42 @@ function draw() {
       ctx.fillRect(part.x * CELL + 2, part.y * CELL + 2, CELL - 4, CELL - 4);
     });
 
+  // Credenza dell'agente: 4 frecce attorno alla testa
+  if (agente) {
+    const hx = snake[0].x * CELL + CELL / 2;
+    const hy = snake[0].y * CELL + CELL / 2;
+    belief.forEach((p, s) => {
+      const len = CELL * (0.6 + 1.4 * p);
+      ctx.strokeStyle = `rgba(0, 229, 255, ${0.15 + 0.85 * p})`;
+      ctx.lineWidth = 2 + 4 * p;
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(hx + PASSI[s].x * len, hy + PASSI[s].y * len);
+      ctx.stroke();
+    });
+    ctx.lineWidth = 1;
+  }
+
+  // Radar: cerchio giallo attorno alla testa quando l'agente lo usa
+  if (agente && ultimaAzione === AI.RADAR) {
+    ctx.strokeStyle = "#ffd60a";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(snake[0].x * CELL + CELL / 2, snake[0].y * CELL + CELL / 2, CELL * 1.2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+  }
+
+   // schermata iniziale
+  if (!agente) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = "16px system-ui, sans-serif";
+    ctx.fillText("Scegli un agente per iniziare", canvas.width / 2, canvas.height / 2);
+  }
+
   // schermata di KO
   if (gameOver) {
     ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
@@ -196,10 +326,24 @@ function draw() {
    }
   }
 
+// PULSANTI 
+// Ogni pulsante fa ripartire il gioco da zero con il suo agente
+function avvia(funzioneCreaAgente, bottone) {
+  creaAgente = funzioneCreaAgente;
+  newGame();
+  agente = creaAgente();
+  document.querySelectorAll(".agent-btn").forEach((b) => b.classList.remove("active"));
+  bottone.classList.add("active");
+  infoText.textContent = "L'agente sta pensando...";
+}
+
+const btnEsplicita = document.getElementById("btnEsplicita");
+btnEsplicita.addEventListener("click", () => avvia(() => new AgenteBayes(), btnEsplicita));
+
 // Ciclo del gioco
 newGame();
 draw();
 setInterval(() => {
-  move();
+  step();
   draw();
-}, 150);
+}, VELOCITA);
