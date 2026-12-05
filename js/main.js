@@ -15,7 +15,6 @@ const MAX_OBSTACLES = 20; // limite massimo ostacoli
 
 const ENERGIA_INIZIALE = 20;   // energia del serpente 
 const ENERGIA_PER_MELA = 5;    // mangiare ricarica l'energia
-const VELOCITA = 150;          // millisecondi tra un passo e l'altro
 
 const canvas = document.getElementById("game"); // Cerca elemento con id="game" nel HTML e te lo restituisce
 const ctx = canvas.getContext("2d"); // Strumento per disegnare sopra al canvas in 2D (webgl per il 3D)
@@ -407,10 +406,45 @@ function avvia(funzioneCreaAgente, bottone) {
 const btnEsplicita = document.getElementById("btnEsplicita");
 btnEsplicita.addEventListener("click", () => avvia(() => new AgenteBayes(), btnEsplicita));
 
-// Ciclo del gioco
-newGame();
-draw();
-setInterval(() => {
+// VELOCITÀ, PAUSA E PASSO SINGOLO 
+const sliderVelocita = document.getElementById("velocita");
+const btnPausa = document.getElementById("btnPausa");
+const btnPasso = document.getElementById("btnPasso");
+let pausa = false;
+let timer = null;
+
+// Il cursore va da lento (sinistra) a veloce (destra)
+function intervallo() {
+  return 2100 - Number(sliderVelocita.value); // millisecondi tra un passo e l'altro
+}
+
+function avviaTimer() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (!pausa) {
+      step();
+      draw();
+    }
+  }, intervallo());
+}
+
+sliderVelocita.addEventListener("input", avviaTimer);
+
+btnPausa.addEventListener("click", () => {
+  pausa = !pausa;
+  btnPausa.textContent = pausa ? "Riprendi" : "Pausa";
+});
+
+// Un solo passo mette in pausa e avanza di uno
+btnPasso.addEventListener("click", () => {
+  pausa = true;
+  btnPausa.textContent = "Riprendi";
   step();
   draw();
-}, VELOCITA);
+});
+
+// Ciclo del gioco
+newGame();
+svuotaPannello();
+draw();
+avviaTimer();
