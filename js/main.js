@@ -18,10 +18,34 @@ let snake = [
 // Promemoria movimenti
 // destra = {x: 1, y: 0}   sinistra = {x: -1, y: 0}
 // giù    = {x: 0, y: 1}   su       = {x: 0, y: -1}
-let dir = { x: 1, y: 0 };
+let dir = { x: 1, y: 0 }; // direzione attuale
+let nextDir = { x: 1, y: 0 }; // direzione prossima
+
+// Tastiera
+const KEYS = {
+  ArrowUp:    { x: 0,  y: -1 },
+  ArrowDown:  { x: 0,  y: 1 },
+  ArrowLeft:  { x: -1, y: 0 },
+  ArrowRight: { x: 1,  y: 0 },
+};
+
+// Esegue funzione quando viene premuto un tasto
+document.addEventListener("keydown", (event) => {
+  const newDir = KEYS[event.key];     
+  if (!newDir) return;
+  // blocco pagina, se schiaccio la freccia la pagina rimane ferma
+  event.preventDefault();          
+  // blocco inversione a U.
+  const isOpposite = newDir.x === -dir.x && newDir.y === -dir.y;
+  if (isOpposite) return;
+  nextDir = newDir;
+});
 
 // Movimento
 function move() {
+  // applico la direzione scelta, una volta per passo
+   dir = nextDir;
+  
   const newHead = {
     x: snake[0].x + dir.x,
     y: snake[0].y + dir.y,
@@ -31,6 +55,9 @@ function move() {
 
  // Se esce dal campo rientra dal lato opposto
   if (snake[0].x >= COLS) snake[0].x = 0;
+  if (snake[0].x < 0) snake[0].x = COLS - 1;
+  if (snake[0].y >= ROWS) snake[0].y = 0;
+  if (snake[0].y < 0) snake[0].y = ROWS - 1;
 }
 
 // Creazione
