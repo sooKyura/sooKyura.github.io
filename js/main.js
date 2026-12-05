@@ -3,23 +3,79 @@ const COLS = 15;  // celle orizzontali
 const ROWS = 15;  //celle verticali 
 const CELL = 32;  // dimensione celle 
 
+const POINTS = 1; // punti mangiando
+const GROW = 100; // punti per allungarti
+
+const START_OBSTACLES = 3; //ostacoli inizio game
+const OBSTACLES_PER_FOOD = 1; // ostacoli in più per ogni tot mele mangiate
+const MAX_OBSTACLES = 20; // limite massimo ostacoli
+
 const canvas = document.getElementById("game"); // Cerca elemento con id="game" nel HTML e te lo restituisce
 const ctx = canvas.getContext("2d"); // Strumento per disegnare sopra al canvas in 2D (webgl per il 3D)
 canvas.width = COLS * CELL;  // Pixel di larghezza canvas 
 canvas.height = ROWS * CELL; // Pixel di altezza canvas 
 
-// Agente (serpente)
-let snake = [
-  { x: 7, y: 7 },  // testa
-  { x: 6, y: 7 },
-  { x: 5, y: 7 },  // coda
-];
+const scoreText = document.getElementById("score"); // score della partita
 
-// Promemoria movimenti
-// destra = {x: 1, y: 0}   sinistra = {x: -1, y: 0}
-// giù    = {x: 0, y: 1}   su       = {x: 0, y: -1}
-let dir = { x: 1, y: 0 }; // direzione attuale
-let nextDir = { x: 1, y: 0 }; // direzione prossima
+// Stato gioco (dopo il KO viene ripreparato per partire da zero)
+let snake;
+let dir;
+let nextDir;
+let score;
+let applesEaten;  // mele mangiate nella partita
+let food;
+let obstacles;
+let gameOver;   // true se sei KO
+
+function newGame() {
+  snake = [
+    { x: 7, y: 7 },
+    { x: 6, y: 7 },
+    { x: 5, y: 7 },
+  ];
+  dir = { x: 1, y: 0 };
+  nextDir = { x: 1, y: 0 };
+  score = 0;
+  applesEaten = 0;
+  scoreText.textContent = score;
+  gameOver = false;
+  placeObstacles();
+  food = randomFreeCell();
+}
+
+// riposizionamento ostacoli nelle nuove posizioni
+function placeObstacles() {
+  const count = Math.min(
+    START_OBSTACLES + applesEaten * OBSTACLES_PER_FOOD,
+    MAX_OBSTACLES
+  );
+  obstacles = [];              
+  for (let i = 0; i < count; i++) {
+    obstacles.push(randomFreeCell());
+  }
+}
+
+// Funzioni aiuto
+function isIn(list, c) {
+  return list.some((p) => p.x === c.x && p.y === c.y);
+}
+function randomFreeCell() {
+  const head = snake[0];
+  while (true) {
+    const cell = {
+      x: Math.floor(Math.random() * COLS),
+      y: Math.floor(Math.random() * ROWS),
+    };
+    const distance = Math.abs(cell.x - head.x) + Math.abs(cell.y - head.y);
+    const nearHead = distance <= 3;
+    const taken =
+      isIn(snake, cell) ||
+      isIn(obstacles, cell) ||
+      (food && cell.x === food.x && cell.y === food.y) ||
+      nearHead;
+    if (!taken) return cell;
+  }
+}
 
 // Tastiera
 const KEYS = {
@@ -31,7 +87,12 @@ const KEYS = {
 
 // Esegue funzione quando viene premuto un tasto
 document.addEventListener("keydown", (event) => {
-  const newDir = KEYS[event.key];     
+  if (event.code === "Space") {
+    event.preventDefault();
+    if (gameOver) newGame();
+    return;
+  }
+  const newDir = KEYS[event.key];
   if (!newDir) return;
   // blocco pagina, se schiaccio la freccia la pagina rimane ferma
   event.preventDefault();          
@@ -43,6 +104,7 @@ document.addEventListener("keydown", (event) => {
 
 // Movimento
 function move() {
+  if (gameOver) return;
   // applico la direzione scelta, una volta per passo
    dir = nextDir;
   
@@ -50,14 +112,34 @@ function move() {
     x: snake[0].x + dir.x,
     y: snake[0].y + dir.y,
   };
-  snake.unshift(newHead); // aggiungo all'inizio della lista
-  snake.pop();  // tolgo l'ultimo elemento
-
+ 
  // Se esce dal campo rientra dal lato opposto
-  if (snake[0].x >= COLS) snake[0].x = 0;
-  if (snake[0].x < 0) snake[0].x = COLS - 1;
-  if (snake[0].y >= ROWS) snake[0].y = 0;
-  if (snake[0].y < 0) snake[0].y = ROWS - 1;
+  if (newHead.x >= COLS) newHead.x = 0;
+  if (newHead.x < 0) newHead.x = COLS - 1;
+  if (newHead.y >= ROWS) newHead.y = 0;
+  if (newHead.y < 0) newHead.y = ROWS - 1;
+
+  // KO se tocca ostacolo o il proprio corpo (non conto la coda)
+  const body = snake.slice(0, -1);
+  if (isIn(obstacles, newHead) || isIn(body, newHead)) {
+    gameOver = true;
+    return;
+  }
+   snake.unshift(newHead);
+  const eats = newHead.x === food.x && newHead.y === food.y;
+  if (eats) {
+    const before = Math.floor(score / GROW_EVERY);
+    score += POINTS_PER_FOOD;
+    applesEaten++;
+    const after = Math.floor(score / GROW_EVERY);
+    scoreText.textContent = score;
+    placeObstacles();          // NUOVO: gli ostacoli cambiano posto
+    food = randomFreeCell();
+
+    // cresce solo quando supera un multiplo di 100 
+    if (after > before) return; // non tolgo la coda: +1 di lunghezza
+  }
+  snake.pop();
 }
 
 // Creazione
@@ -81,11 +163,37 @@ function draw() {
     ctx.stroke();
   }
 
+  // ostacoli
+  obstacles.forEach((o) => {
+    ctx.fillStyle = "#333";
+    ctx.fillRect(o.x * CELL + 1, o.y * CELL + 1, CELL - 2, CELL - 2);
+    ctx.strokeStyle = "#666";
+    ctx.strokeRect(o.x * CELL + 1.5, o.y * CELL + 1.5, CELL - 3, CELL - 3);
+  });
+
+  // cibo
+  ctx.fillStyle = "#ff2d75";
+  ctx.beginPath();
+  ctx.arc(food.x * CELL + CELL / 2, food.y * CELL + CELL / 2, CELL * 0.3, 0, Math.PI * 2);
+  ctx.fill();
+
   // Serpente
     snake.forEach((part, i) => {
       ctx.fillStyle = i === 0 ? "#ffffff" : "#bbbbbb"; // testa più chiara
       ctx.fillRect(part.x * CELL + 2, part.y * CELL + 2, CELL - 4, CELL - 4);
     });
+
+  // schermata di KO
+  if (gameOver) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.7)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.font = "bold 48px Orbitron, sans-serif";
+    ctx.fillText("KO", canvas.width / 2, canvas.height / 2 - 10);
+    ctx.font = "16px system-ui, sans-serif";
+    ctx.fillText("Punteggio: " + score + "  ·  Premi Spazio", canvas.width / 2, canvas.height / 2 + 30);
+   }
   }
 
 // Ciclo del gioco
