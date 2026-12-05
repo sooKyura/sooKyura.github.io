@@ -1,5 +1,5 @@
 /* Font in stile gaming */
-@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Caveat:wght@500&display=swap");
 
 /* Reset di base */
 *,
@@ -74,7 +74,7 @@ body {
   gap: 12px;
 }
 
-/* Gioco */
+/* ---------- Gioco ---------- */
 
 #game {
   display: block;
@@ -96,7 +96,7 @@ body {
   color: var(--muted);
 }
 
-/* Pulsanti degli agenti */
+/* ---------- Pulsanti degli agenti ---------- */
 
 .agent-buttons {
   display: flex;
@@ -128,7 +128,7 @@ body {
   box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
 }
 
-/* Gioco + pannello affiancati */
+/* ---------- Gioco + pannello affiancati ---------- */
 
 .arena {
   display: flex;
@@ -182,7 +182,7 @@ body {
   border-color: rgba(255, 255, 255, 0.5);
 }
 
-/* Pannello "cosa pensa l'agente" */
+/* ---------- Pannello "cosa pensa l'agente" ---------- */
 
 .pannello {
   flex: 1 1 320px;
@@ -288,4 +288,100 @@ body {
   height: 10px;
   background: #ff2d75;
   border-radius: 50%;
+}
+
+/* ---------- Artbook: gli elementi del gioco ---------- */
+
+.artbook {
+  width: 100%;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.artbook-titolo {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #fff;
+  text-align: center;
+}
+
+.artbook-intro {
+  text-align: center;
+  color: var(--muted);
+  margin: 8px 0 28px;
+}
+
+.schede {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.scheda {
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.disegno {
+  width: 100%;
+  height: auto;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 16px 16px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px) 0 0 / 16px 16px,
+    #000;
+  border-radius: 8px;
+  margin-bottom: 6px;
+}
+
+/* note "scritte a mano", come negli schizzi di un art book */
+.nota {
+  font-family: "Caveat", "Comic Sans MS", cursive;
+  font-size: 15px;
+  fill: #d9d9d9;
+}
+
+.nota.grande {
+  font-size: 40px;
+  fill: #8a8a8a;
+}
+
+.nota-linea {
+  fill: none;
+  stroke: #8a8a8a;
+  stroke-width: 1.2;
+}
+
+.scheda h3 {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  color: #fff;
+}
+
+.ruolo {
+  font-family: "Caveat", "Comic Sans MS", cursive;
+  font-size: 1.2rem;
+  color: #00e5ff;
+  margin-top: -6px;
+}
+
+.modello {
+  color: var(--muted);
+  border-left: 2px solid #00e5ff;
+  padding-left: 10px;
+  margin-top: 4px;
+}
+
+.modello b {
+  color: #fff;
 }
