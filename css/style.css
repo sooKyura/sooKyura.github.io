@@ -74,7 +74,7 @@ body {
   gap: 12px;
 }
 
-/* ---------- Gioco ---------- */
+/* Gioco */
 
 #game {
   display: block;
@@ -94,4 +94,198 @@ body {
 .hint {
   font-size: 0.9rem;
   color: var(--muted);
+}
+
+/* Pulsanti degli agenti */
+
+.agent-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.agent-btn {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 1rem;
+  letter-spacing: 0.05em;
+  color: #fff;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 22px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.agent-btn:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+.agent-btn.active {
+  border-color: #fff;
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+}
+
+/* Gioco + pannello affiancati */
+
+.arena {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.colonna-gioco {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 480px);
+}
+
+.controlli {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.controlli label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.controlli input[type="range"] {
+  accent-color: #fff;
+}
+
+.small-btn {
+  background: transparent;
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 14px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.small-btn:hover {
+  border-color: rgba(255, 255, 255, 0.5);
+}
+
+/* Pannello "cosa pensa l'agente" */
+
+.pannello {
+  flex: 1 1 320px;
+  max-width: 440px;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.pannello h2 {
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.pannello h2 small {
+  font-family: system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.pannello small {
+  color: var(--muted);
+}
+
+.riga {
+  display: grid;
+  grid-template-columns: 70px 1fr 78px;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.riga.scelta {
+  color: #fff;
+  font-weight: 700;
+}
+
+.barra {
+  height: 8px;
+  background: #222;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.barra span {
+  display: block;
+  height: 100%;
+  background: #666;
+  transition: width 0.25s ease;
+}
+
+.riga.scelta .barra span {
+  background: #00e5ff;
+}
+
+.valore {
+  text-align: right;
+  font-size: 0.85rem;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.legenda .freccia {
+  display: inline-block;
+  width: 18px;
+  height: 3px;
+  background: #00e5ff;
+}
+
+.legenda .cerchio {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #ffd60a;
+  border-radius: 50%;
+}
+
+.legenda .mela {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #ff2d75;
+  border-radius: 50%;
 }
