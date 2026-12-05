@@ -60,10 +60,111 @@
       </aside>
     </div>
 
+    <!-- ARTBOOK: gli elementi del gioco -->
+    <section class="artbook">
+      <h2 class="artbook-titolo">Gli elementi del gioco</h2>
+      <p class="artbook-intro">Cosa vede chi guarda, e cosa rappresenta nel modello di Active Inference.</p>
+
+      <div class="schede">
+
+        <!-- IL SERPENTE -->
+        <article class="scheda">
+          <svg class="disegno" viewBox="0 0 240 160" aria-label="Disegno del serpente">
+            <rect x="60" y="66" width="28" height="28" rx="5" fill="#bbbbbb"/>
+            <rect x="92" y="66" width="28" height="28" rx="5" fill="#bbbbbb"/>
+            <rect x="124" y="64" width="32" height="32" rx="6" fill="#ffffff"/>
+            <line x1="140" y1="80" x2="210" y2="80" stroke="#00e5ff" stroke-width="6" stroke-linecap="round"/>
+            <line x1="140" y1="80" x2="140" y2="38" stroke="#00e5ff" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+            <line x1="140" y1="80" x2="140" y2="118" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" opacity="0.3"/>
+            <path d="M150 140 Q 165 125 145 104" class="nota-linea"/>
+            <text x="112" y="152" class="nota">la testa: qui ragiona</text>
+            <path d="M196 72 Q 204 50 196 36" class="nota-linea"/>
+            <text x="228" y="28" class="nota" text-anchor="end">frecce = credenza</text>
+            <text x="12" y="28" class="nota">cresce ogni</text>
+            <text x="12" y="44" class="nota">100 punti</text>
+          </svg>
+          <h3>Il serpente</h3>
+          <p class="ruolo">L'agente</p>
+          <p>Si muove da solo: nessuno lo guida. A ogni passo ascolta i sensori, aggiorna quello che crede e sceglie la mossa con l'Expected Free Energy.</p>
+          <p class="modello"><b>Nel modello:</b> l'agente che minimizza la free energy. Le frecce azzurre attorno alla testa sono la sua credenza q(s): più una freccia è lunga e accesa, più crede che la mela sia da quella parte.</p>
+        </article>
+
+        <!-- LA MELA -->
+        <article class="scheda">
+          <svg class="disegno" viewBox="0 0 240 160" aria-label="Disegno della mela">
+            <defs>
+              <radialGradient id="alone" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff2d75" stop-opacity="0.5"/>
+                <stop offset="100%" stop-color="#ff2d75" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="120" cy="80" r="46" fill="url(#alone)"/>
+            <circle cx="120" cy="80" r="22" fill="#ff2d75"/>
+            <circle cx="120" cy="80" r="40" fill="none" stroke="#8a8a8a" stroke-width="1.5" stroke-dasharray="5 6"/>
+            <text x="164" y="52" class="nota grande">?</text>
+            <path d="M60 126 Q 80 120 96 98" class="nota-linea"/>
+            <text x="14" y="146" class="nota">il serpente NON la vede</text>
+            <text x="230" y="120" class="nota" text-anchor="end">ricompare</text>
+            <text x="230" y="136" class="nota" text-anchor="end">a ogni morso</text>
+          </svg>
+          <h3>La mela</h3>
+          <p class="ruolo">Lo stato nascosto</p>
+          <p>È l'obiettivo del serpente, ma lui non la vede mai: la vede solo chi guarda. Quando viene mangiata ne compare un'altra in un punto a caso.</p>
+          <p class="modello"><b>Nel modello:</b> lo stato latente s, cioè la direzione della mela rispetto alla testa (su, giù, sinistra, destra). Il serpente lo deve inferire dalle osservazioni.</p>
+        </article>
+
+        <!-- IL SENSORE -->
+        <article class="scheda">
+          <svg class="disegno" viewBox="0 0 240 160" aria-label="Disegno dei sensori">
+            <rect x="34" y="66" width="28" height="28" rx="6" fill="#ffffff"/>
+            <path d="M70 72 q8 -6 16 0 t16 0" fill="none" stroke="#bbbbbb" stroke-width="2"/>
+            <path d="M70 82 q8 -6 16 0 t16 0" fill="none" stroke="#bbbbbb" stroke-width="2" opacity="0.6"/>
+            <path d="M70 92 q8 -6 16 0 t16 0" fill="none" stroke="#bbbbbb" stroke-width="2" opacity="0.3"/>
+            <text x="12" y="30" class="nota">olfatto:</text>
+            <text x="12" y="46" class="nota">sbaglia spesso (55%)</text>
+            <rect x="160" y="66" width="28" height="28" rx="6" fill="#ffffff"/>
+            <circle cx="174" cy="80" r="34" fill="none" stroke="#ffd60a" stroke-width="3"/>
+            <circle cx="174" cy="80" r="48" fill="none" stroke="#ffd60a" stroke-width="1.5" opacity="0.35"/>
+            <text x="230" y="152" class="nota" text-anchor="end">radar: preciso (95%)</text>
+            <text x="230" y="20" class="nota" text-anchor="end">costa energia</text>
+          </svg>
+          <h3>I sensori</h3>
+          <p class="ruolo">Le osservazioni</p>
+          <p>L'olfatto c'è sempre, ma è impreciso. Il radar è quasi sempre giusto, però va acceso apposta, costa energia e legge una volta sola. Quando il serpente lo usa compare il cerchio giallo.</p>
+          <p class="modello"><b>Nel modello:</b> le osservazioni o e la matrice A. Accendere il radar è l'azione epistemica: il serpente la sceglie quando è incerto, perché il guadagno di informazione vale più del suo costo.</p>
+        </article>
+
+        <!-- GLI OSTACOLI -->
+        <article class="scheda">
+          <svg class="disegno" viewBox="0 0 240 160" aria-label="Disegno degli ostacoli">
+            <rect x="70" y="50" width="32" height="32" fill="#333"/>
+            <rect x="70.5" y="50.5" width="31" height="31" fill="none" stroke="#666"/>
+            <rect x="104" y="50" width="32" height="32" fill="#333"/>
+            <rect x="104.5" y="50.5" width="31" height="31" fill="none" stroke="#666"/>
+            <rect x="138" y="84" width="32" height="32" fill="#333"/>
+            <rect x="138.5" y="84.5" width="31" height="31" fill="none" stroke="#666"/>
+            <rect x="160" y="40" width="32" height="32" fill="none" stroke="#666" stroke-dasharray="4 4"/>
+            <text x="172" y="62" class="nota">+1</text>
+            <text x="18" y="36" class="nota">cambiano posto</text>
+            <text x="18" y="52" class="nota">a ogni mela</text>
+            <path d="M60 130 Q 76 120 84 86" class="nota-linea"/>
+            <text x="14" y="148" class="nota">se li tocca: KO</text>
+          </svg>
+          <h3>Gli ostacoli</h3>
+          <p class="ruolo">I vincoli fisici</p>
+          <p>Blocchi grigi sparsi nel campo. A ogni mela cambiano posizione e ne compare uno in più. Toccarli, o mordersi la coda, vuol dire KO e nuova partita.</p>
+          <p class="modello"><b>Nel modello:</b> l'agente non li conosce. È il mondo che, dopo la decisione, blocca le mosse impossibili, come il vincolo della batteria nella tesi.</p>
+        </article>
+
+      </div>
+    </section>
+
   </main>
 
+  <!-- l'ordine conta: prima la parte comune, poi il metodo, poi il gioco -->
   <script src="js/activeInference.js"></script>
   <script src="js/inferenzaEsplicita.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
+
