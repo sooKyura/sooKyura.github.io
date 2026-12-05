@@ -16,9 +16,16 @@
      <!-- foglio su cui JS disegna  -->
     <canvas id="game" width="480" height="480"></canvas>
     <p class="score">Punteggio: <span id="score">0</span></p>
-    <p class="hint">Usa le frecce della tastiera per muoverti</p>   
+    <p class="hint" id="info">Premi un pulsante per far partire l'agente</p>
+
+    <!-- pulsante per inferenza esplicita -->
+    <div class="agent-buttons">
+      <button id="btnEsplicita" class="agent-btn">Inferenza esplicita</button>
+    </div>
   </main>
 
+  <script src="js/activeInference.js"></script>
+  <script src="js/inferenzaEsplicita.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
