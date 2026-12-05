@@ -13,15 +13,53 @@
   </header>
 
   <main class="content">
-     <!-- foglio su cui JS disegna  -->
-    <canvas id="game" width="480" height="480"></canvas>
-    <p class="score">Punteggio: <span id="score">0</span></p>
-    <p class="hint" id="info">Premi un pulsante per far partire l'agente</p>
 
-    <!-- pulsante per inferenza esplicita -->
+    <!-- un pulsante per ogni metodo di Active Inference -->
     <div class="agent-buttons">
       <button id="btnEsplicita" class="agent-btn">Inferenza esplicita</button>
     </div>
+
+    <div class="arena">
+      <div class="colonna-gioco">
+        <!-- foglio su cui JS disegna -->
+        <canvas id="game" width="480" height="480"></canvas>
+        <p class="score">Punteggio: <span id="score">0</span></p>
+        <p class="hint" id="info">Premi un pulsante per far partire l'agente</p>
+
+        <!-- controlli: velocità, pausa, un passo alla volta -->
+        <div class="controlli">
+          <label>Lento <input type="range" id="velocita" min="100" max="1950" value="1300"> Veloce</label>
+          <button id="btnPausa" class="small-btn">Pausa</button>
+          <button id="btnPasso" class="small-btn">Un passo ▶</button>
+        </div>
+      </div>
+
+      <!-- cosa pensa l'agente a ogni passo -->
+      <aside class="pannello">
+        <section>
+          <h2>1 · Cosa sente</h2>
+          <div id="pSente">–</div>
+        </section>
+        <section>
+          <h2>2 · Cosa crede <small>(dove pensa sia la mela)</small></h2>
+          <div id="pCrede">–</div>
+        </section>
+        <section>
+          <h2>3 · Cosa decide <small>(EFE più bassa = scelta)</small></h2>
+          <div id="pDecide">–</div>
+        </section>
+        <section>
+          <h2>4 · Perché</h2>
+          <div id="pPerche">Premi un pulsante per far partire l'agente.</div>
+        </section>
+        <p class="legenda">
+          <span class="freccia"></span> credenza dell'agente
+          <span class="cerchio"></span> radar usato
+          <span class="mela"></span> mela (l'agente non la vede)
+        </p>
+      </aside>
+    </div>
+
   </main>
 
   <script src="js/activeInference.js"></script>
