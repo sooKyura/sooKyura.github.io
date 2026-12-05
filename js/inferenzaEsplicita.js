@@ -21,7 +21,10 @@ class AgenteBayes {
     // likelihood con maschera sul radar
     const log_L = AI.log_likelihood(o);
 
-   
+    // correzione con Bayes: prodotto prior x likelihood e normalizzazione q(s) ∝ L(s) · q⁻(s)
+    // si moltiplica la previsione (prior) per quanto l'osservazione è compatibile con ogni stato (likelihood), poi si normalizza perché le probabilità sommino a 1;
+    // il prodotto si fa con i logaritmi (log prior + log L) per evitare che numeri molto piccoli diventino 0 per errore di arrotondamento;
+    // la softmax riporta dai log alle probabilità e normalizza;
     let q = AI.softmax(prior.map((p, s) => Math.log(Math.max(p, AI.EPS)) + log_L[s]));
     q = AI.normalizza(q);
 
