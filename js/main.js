@@ -257,13 +257,20 @@ function barra(etichetta, valore, testo, evidenziata) {
 }
 
 function aggiornaPannello(best) {
-  // cosa sente (osservazioni)
+ // cosa sente (osservazioni)
   const o = ultimaOss;
+  let testoRadar;
+  if (o.m === 1) {
+    testoRadar = `📡 Radar: la mela è <b>${NOMI_BELLI[o.radar]}</b> <small>(acceso al passo prima, giusto il 95% delle volte)</small>`;
+  } else {
+    testoRadar = `📡 Radar: nessuna lettura in questo passo`;
+  }
+  if (ultimaAzione === AI.RADAR) {
+    testoRadar += `<br>🟡 <b>Acceso adesso</b>: la lettura arriverà al prossimo passo`;
+  }
   pannello.sente.innerHTML =
     `👃 Olfatto: la mela è <b>${NOMI_BELLI[o.olfatto]}</b> <small>(giusto solo il 55% delle volte)</small><br>` +
-    (o.m === 1
-      ? `📡 Radar: la mela è <b>${NOMI_BELLI[o.radar]}</b> <small>(giusto il 95% delle volte)</small>`
-      : `📡 Radar: spento`);
+    testoRadar;
 
   // cosa crede (belief q)
   pannello.crede.innerHTML = belief
