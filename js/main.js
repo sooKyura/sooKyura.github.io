@@ -1,5 +1,5 @@
 
-// il mondo e il ciclo mondo -> agente -> attuatore
+// Il mondo e il ciclo mondo -> agente -> attuatore
 
 // Campo di gioco
 const COLS = 15;  // celle orizzontali
@@ -85,7 +85,7 @@ function newGame() {
   ultimaAzione = null;
 }
 
-// riposizionamento ostacoli nelle nuove posizioni
+// Riposizionamento ostacoli nelle nuove posizioni
 function placeObstacles() {
   const count = Math.min(
     START_OBSTACLES + applesEaten * OBSTACLES_PER_FOOD,
