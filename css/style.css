@@ -153,33 +153,83 @@ body {
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 10px 14px;
-  font-size: 0.85rem;
-  color: var(--muted);
+  gap: 10px;
+  margin-top: 4px;
 }
 
+/* Barra della velocità */
 .controlli label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
 }
 
 .controlli input[type="range"] {
-  accent-color: #fff;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #333, #00e5ff);
+  cursor: pointer;
 }
 
+/* cursore della barra (Chrome, Edge, Safari) */
+.controlli input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+  transition: transform 0.15s ease;
+}
+
+.controlli input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* cursore della barra (Firefox) */
+.controlli input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.8);
+}
+
+/* Pulsanti Pausa e Un passo */
 .small-btn {
-  background: transparent;
+  font-family: "Orbitron", system-ui, sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: #fff;
+  background: #111;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 6px 14px;
+  border-radius: 10px;
+  padding: 11px 14px;
   cursor: pointer;
-  font: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
 }
 
 .small-btn:hover {
   border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.15);
+}
+
+.small-btn:active {
+  transform: scale(0.96);
 }
 
 /* Pannello "cosa pensa l'agente" */
