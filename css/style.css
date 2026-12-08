@@ -356,6 +356,25 @@ body {
   border-radius: 50%;
 }
 
+/* Pannello ad altezza fissa */
+#pSente {
+  min-height: 6em;      
+}
+
+#pPerche {
+  min-height: 10.5em;   
+}
+
+@media (max-width: 1000px) {
+  #pSente {
+    min-height: 9em;    
+  }
+
+  #pPerche {
+    min-height: 13.5em;
+  }
+}
+
 /* Artbook: gli elementi del gioco */
 
 .artbook {
@@ -451,3 +470,4 @@ body {
 .modello b {
   color: #fff;
 }
+
