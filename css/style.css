@@ -150,10 +150,11 @@ body {
 
 .controlli {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;         
   align-items: center;
   justify-content: center;
   gap: 10px;
+  width: 100%;
   margin-top: 4px;
 }
 
@@ -171,12 +172,16 @@ body {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px 12px;
+  flex: 1 1 auto;            
+  min-width: 0;
 }
 
 .controlli input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100px;
+  flex: 1 1 auto;
+  min-width: 50px;
   height: 4px;
   border-radius: 2px;
   background: linear-gradient(90deg, #333, #00e5ff);
@@ -219,6 +224,10 @@ body {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 11px 14px;
+  flex: 0 0 auto;
+  min-width: 124px;           
+  text-align: center;
+  white-space: nowrap;
   cursor: pointer;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
 }
@@ -230,6 +239,13 @@ body {
 
 .small-btn:active {
   transform: scale(0.96);
+}
+
+/* Schermi stretti i controlli possono andare a capo */
+@media (max-width: 520px) {
+  .controlli {
+    flex-wrap: wrap;
+  }
 }
 
 /* Pannello "cosa pensa l'agente" */
