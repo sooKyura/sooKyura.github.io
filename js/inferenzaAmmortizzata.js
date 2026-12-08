@@ -63,7 +63,6 @@ class PosteriorNet {
 
   // Forward: la rete guarda cosa sente il serpente (x) e dice subito dove pensa che sia la mela (q), senza usare Bayes.
   forward(x) {
-  forward(x) {
     const { W1, b1, W2, b2 } = this.p;
     const h = W1.map((riga, j) => Math.tanh(riga.reduce((s, w, k) => s + w * x[k], b1[j])));
     const z = W2.map((riga, i) => riga.reduce((s, w, j) => s + w * h[j], b2[i]));
