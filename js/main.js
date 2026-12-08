@@ -185,10 +185,12 @@ function applica(a) {
   // KO se tocca ostacolo o il proprio corpo (non conto la coda)
   if (isIn(obstacles, newHead) || isIn(snake.slice(0, -1), newHead)) {
     gameOver = true;
-    setTimeout(() => {
-      newGame();
-      if (creaAgente) agente = creaAgente(); // l'agente riparte da zero
-    }, 1500);
+    //setTimeout(() => {
+    // newGame();
+    //  if (creaAgente) agente = creaAgente(); // l'agente riparte da zero
+    // }, 1500);
+    // nuova partita dopo 1,5 secondi: l'agente resta lo stesso, così la PosteriorNet non dimentica quello che ha imparato
+    setTimeout(newGame, 1500);
     return "ko";
   }
 
@@ -214,12 +216,15 @@ function applica(a) {
 function step() {
   if (!agente || gameOver) return;
 
+  // serve SOLO alla PosteriorNet come etichetta di training
+  const sv = statoVero(); 
   // il mondo produce l'osservazione
   const o = osserva();
   ultimaOss = o;
 
   // l'agente aggiorna la credenza q(s)  (qui differiscono i metodi)
-  const { q } = agente.aggiorna(o, mossaPrec, nuovoInizio);
+  //const { q } = agente.aggiorna(o, mossaPrec, nuovoInizio);
+    const { q } = agente.aggiorna(o, mossaPrec, nuovoInizio, sv);
   belief = q;
 
   // l'agente sceglie l'azione con l'EFE (uguale per tutti i metodi)
@@ -242,6 +247,9 @@ function aggiornaInfo() {
   let best = 0;
   for (let i = 1; i < belief.length; i++) if (belief[i] > belief[best]) best = i;
    infoText.textContent = `Energia: ${energia}`;
+  if (agente.passi_training !== undefined) {
+    infoText.textContent += `  ·  Addestramento della rete: ${agente.passi_training} passi`;
+  }
    aggiornaPannello(best);
 }
 
@@ -395,7 +403,8 @@ function draw() {
     ctx.font = "bold 48px Orbitron, sans-serif";
     ctx.fillText("KO", canvas.width / 2, canvas.height / 2 - 10);
     ctx.font = "16px system-ui, sans-serif";
-    ctx.fillText("Punteggio: " + score + "  ·  Premi Spazio", canvas.width / 2, canvas.height / 2 + 30);
+   // ctx.fillText("Punteggio: " + score + "  ·  Premi Spazio", canvas.width / 2, canvas.height / 2 + 30);
+    ctx.fillText("Punteggio: " + score + "  ·  Nuova partita...", canvas.width / 2, canvas.height / 2 + 30);
    }
   }
 
@@ -408,10 +417,16 @@ function avvia(funzioneCreaAgente, bottone) {
   document.querySelectorAll(".agent-btn").forEach((b) => b.classList.remove("active"));
   bottone.classList.add("active");
   infoText.textContent = "L'agente sta pensando...";
+  svuotaPannello();
+  pausa = false;
+  btnPausa.textContent = "Pausa";
 }
 
 const btnEsplicita = document.getElementById("btnEsplicita");
 btnEsplicita.addEventListener("click", () => avvia(() => new AgenteBayes(), btnEsplicita));
+
+const btnAmmortizzata = document.getElementById("btnAmmortizzata");
+btnAmmortizzata.addEventListener("click", () => avvia(() => new AgentePosteriorNet(), btnAmmortizzata));
 
 // VELOCITÀ, PAUSA E PASSO SINGOLO 
 const sliderVelocita = document.getElementById("velocita");
