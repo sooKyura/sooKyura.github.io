@@ -120,12 +120,26 @@ function randomFreeCell() {
   }
 }
 
-// Cella in cui finisce la testa facendo una mossa 
+/* Usare solo questo se si vogliono muri passanti
 function cellaDopo(mossa) {
   return {
     x: (snake[0].x + PASSI[mossa].x + COLS) % COLS,
     y: (snake[0].y + PASSI[mossa].y + ROWS) % ROWS,
   };
+}
+*/
+
+// Cella in cui finisce la testa facendo una mossa (può essere fuori dal campo)
+function cellaDopo(mossa) {
+  return {
+    x: snake[0].x + PASSI[mossa].x,
+    y: snake[0].y + PASSI[mossa].y,
+  };
+}
+
+// true se la cella è fuori dal campo, cioè contro il muro
+function fuoriCampo(c) {
+  return c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS;
 }
 
 // STATO NASCOSTO 
@@ -133,8 +147,12 @@ function cellaDopo(mossa) {
 // Con i bordi passanti si usa la distanza più corta; vince l'asse più lontano.
 function statoVero() {
   const head = snake[0];
+  /* Usare questi al posto degli altri 2 sotto se si vogliono muri passanti
   const dx = ((food.x - head.x + Math.floor(COLS / 2)) % COLS + COLS) % COLS - Math.floor(COLS / 2);
   const dy = ((food.y - head.y + Math.floor(ROWS / 2)) % ROWS + ROWS) % ROWS - Math.floor(ROWS / 2);
+  */
+  const dx = food.x - head.x;  
+  const dy = food.y - head.y;
   if (Math.abs(dx) >= Math.abs(dy)) return dx > 0 ? AI.DESTRA : AI.SINISTRA;
   return dy > 0 ? AI.GIU : AI.SU;
 }
@@ -156,7 +174,8 @@ function osserva() {
 function sicura(mossa) {
   if (mossa === AI.OPPOSTA[dir]) return false;          // niente inversione a U
   const c = cellaDopo(mossa);
-  return !isIn(obstacles, c) && !isIn(snake.slice(0, -1), c);
+ // return !isIn(obstacles, c) && !isIn(snake.slice(0, -1), c); se si vuole i muri passanti 
+  return !fuoriCampo(c) && !isIn(obstacles, c) && !isIn(snake.slice(0, -1), c);
 }
 
 // Il metodo decide, il mondo applica i limiti fisici DOPO la decisione:
@@ -182,8 +201,11 @@ function applica(a) {
 
   const newHead = cellaDopo(dir);
 
-  // KO se tocca ostacolo o il proprio corpo (non conto la coda)
-  if (isIn(obstacles, newHead) || isIn(snake.slice(0, -1), newHead)) {
+  // KO se tocca ostacolo o il proprio corpo (non conta la coda) con muri passanti
+  // if (isIn(obstacles, newHead) || isIn(snake.slice(0, -1), newHead)) {
+  
+  // KO se tocca il muro, un ostacolo o il proprio corpo (non conta la coda)
+  if (fuoriCampo(newHead) || isIn(obstacles, newHead) || isIn(snake.slice(0, -1), newHead)) {
     gameOver = true;
     //setTimeout(() => {
     // newGame();
@@ -304,7 +326,8 @@ function aggiornaPannello(best) {
       `lo avvicina a ciò che preferisce, sentire la mela davanti.`;
   }
   if (ultimaAzione !== ultimaScelta) {
-    frase += `<br>⚠️ Ma la mossa scelta era impossibile (ostacolo, corpo o energia finita): ` +
+   // frase += `<br>⚠️ Ma la mossa scelta era impossibile (ostacolo, corpo o energia finita): ` +
+    frase += `<br>⚠️ Ma la mossa scelta era impossibile (muro, ostacolo, corpo o energia finita): ` +
       `il mondo l'ha bloccata ed è stata eseguita <b>${NOMI_BELLI[ultimaAzione]}</b>.`;
   }
   pannello.perche.innerHTML = frase;
