@@ -7,11 +7,11 @@ const ROWS = 15;  //celle verticali
 const CELL = 32;  // dimensione celle 
 
 const POINTS = 1; // punti mangiando
-const GROW = 100; // punti per allungarti
+const GROW = 5; // punti per allungarti
 
 const START_OBSTACLES = 3; //ostacoli inizio game
-const OBSTACLES_PER_FOOD = 1; // ostacoli in più per ogni tot mele mangiate
-const MAX_OBSTACLES = 20; // limite massimo ostacoli
+const OBSTACLES_PER_FOOD = 2; // ostacoli in più per ogni tot mele mangiate
+const MAX_OBSTACLES = 40; // limite massimo ostacoli
 
 const ENERGIA_INIZIALE = 20;   // energia del serpente 
 const ENERGIA_PER_MELA = 5;    // mangiare ricarica l'energia
