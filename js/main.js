@@ -27,6 +27,10 @@ const infoText = document.getElementById("info");   // cosa sta facendo l'agente
 // Note dell'artbook: aggiornamento dinamico dei valori delle regole 
 document.getElementById("notaCrescita").textContent = `${GROW / POINTS} mele`;
 document.getElementById("notaOstacoli").textContent = `+${OBSTACLES_PER_FOOD}`;
+const nOstacoli = OBSTACLES_PER_FOOD;
+document.getElementById("fraseOstacoli").textContent =
+  (nOstacoli === 1 ? "ne compare uno in più" : `ne compaiono ${nOstacoli} in più`) +
+  ` (fino a un massimo di ${MAX_OBSTACLES})`;    
 
 // Pannello "cosa pensa l'agente"
 const pannello = {
