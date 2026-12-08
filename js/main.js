@@ -24,6 +24,10 @@ canvas.height = ROWS * CELL; // Pixel di altezza canvas
 const scoreText = document.getElementById("score"); // score della partita
 const infoText = document.getElementById("info");   // cosa sta facendo l'agente
 
+// Note dell'artbook: aggiornamento dinamico dei valori delle regole 
+document.getElementById("notaCrescita").textContent = `${GROW / POINTS} mele`;
+document.getElementById("notaOstacoli").textContent = `+${OBSTACLES_PER_FOOD}`;
+
 // Pannello "cosa pensa l'agente"
 const pannello = {
   sente: document.getElementById("pSente"),
