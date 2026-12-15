@@ -36,7 +36,7 @@ Nel gioco, dunque, il serpente **non vede la mela** e per localizzarla dispone d
 
 <a id="tabella-11"></a>
 
-| Elemento | Drone (tesi di riferimento) | Serpente (questo lavoro) |
+| Elemento | Drone (tesi di riferimento) | Serpente (Snake) |
 |---|---|---|
 | **Stato nascosto** | regime operativo: normale, perturbazione, surriscaldamento | direzione della mela rispetto alla testa: su, giù, sinistra, destra |
 | **Osservazione sempre disponibile** | vibrazione, rumorosa e ambigua | olfatto, corretto il 55% delle volte |
