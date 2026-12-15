@@ -65,18 +65,18 @@ Come nella tesi di riferimento, il sistema è diviso in tre moduli concettualmen
 **Il mondo** è il gioco vero e proprio: la griglia, il serpente, la mela, gli ostacoli e l'energia. Conosce la posizione reale della mela e, a ogni passo, genera le osservazioni tramite il **modulo sensoriale**: l'olfatto, sempre presente, e il radar, solo se è stato attivato nel passo precedente. Il radar è *one-shot*: dopo una lettura si spegne e va riattivato.
 
 **L'agente** riceve le osservazioni e svolge due compiti:
-- **aggiorna la propria credenza** q(s) su dove si trovi la mela. È qui che i due metodi si differenziano: il primo metodo utilizza l'aggiornamento Bayesiano esplicito mentre il secondo metodo utilizza la PosteriorNet;
-- **sceglie l'azione** valutando l'Expected Free Energy di ciascuna delle cinque azioni possibili (quattro mosse e il radar). Questo passo è identico per entrambi i metodi.
+- **Aggiorna la propria credenza** q(s) su dove si trovi la mela. È qui che i due metodi si differenziano: il primo metodo utilizza l'aggiornamento Bayesiano esplicito mentre il secondo metodo utilizza la PosteriorNet;
+- **Sceglie l'azione** valutando l'Expected Free Energy di ciascuna delle cinque azioni possibili (quattro mosse e il radar). Questo passo è identico per entrambi i metodi.
 
 **L'attuatore** riceve l'azione scelta e la applica al mondo. Prima di farlo controlla i **vincoli fisici**: se l'agente sceglie il radar senza avere abbastanza energia, il serpente prosegue dritto senza scansionare; se la mossa scelta porterebbe contro un muro, un ostacolo o il proprio corpo, viene eseguita la mossa successiva nell'ordine di preferenza dell'agente. Come nella tesi di riferimento, i vincoli sono applicati **dopo** la decisione, così il criterio decisionale resta lo stesso per entrambi i metodi e i limiti fisici restano una proprietà del mondo.
 
 A ogni passo del gioco il ciclo di interazione si svolge così:
 
-1. il mondo produce un'osservazione o<sub>t</sub> tramite il modulo sensoriale;
-2. l'agente aggiorna la propria credenza q(s<sub>t</sub>) a partire da o<sub>t</sub> e dalla mossa precedente;
-3. l'agente calcola l'EFE di ogni azione e sceglie quella con valore minimo;
-4. l'attuatore applica i vincoli fisici ed esegue l'azione: il serpente si muove, consuma energia se ha usato il radar e, se raggiunge la mela, la mangia e ricarica l'energia;
-5. il ciclo riprende dal punto 1 con la nuova posizione.
+1. Il mondo produce un'osservazione o<sub>t</sub> tramite il modulo sensoriale;
+2. L'agente aggiorna la propria credenza q(s<sub>t</sub>) a partire da o<sub>t</sub> e dalla mossa precedente;
+3. L'agente calcola l'EFE di ogni azione e sceglie quella con valore minimo;
+4. L'attuatore applica i vincoli fisici ed esegue l'azione: il serpente si muove, consuma energia se ha usato il radar e, se raggiunge la mela, la mangia e ricarica l'energia;
+5. Il ciclo riprende dal punto 1 con la nuova posizione.
 
 Quando il serpente mangia la mela o va KO, la mela viene riposizionata e la credenza dell'agente riparte dalla distribuzione uniforme, cioè dal 25% per ogni direzione. Nel caso di KO la partita ricomincia, ma l'agente resta lo stesso: in questo modo la PosteriorNet non dimentica ciò che ha imparato nelle partite precedenti.
 
