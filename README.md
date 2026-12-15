@@ -17,26 +17,22 @@ Matricola n. 757011
 
 ## Introduzione
 
-Questo lavoro mette a confronto due modi di realizzare un agente basato sull'**Active Inference**, un framework in cui l'agente mantiene una credenza probabilistica sullo stato del mondo e sceglie le azioni minimizzando l'Expected Free Energy (EFE), bilanciando la raccolta di informazione e il raggiungimento dei propri obiettivi. I due metodi usano lo stesso criterio decisionale, ma differiscono nel modo in cui l'agente crea la propria credenza. Nel primo, l'**inferenza esplicita**, la credenza viene aggiornata con il teorema di Bayes a partire da un modello del mondo scritto a mano: è un approccio trasparente e controllabile, ma richiede di conoscere in anticipo come funziona l'ambiente. Nel secondo, l'**inferenza ammortizzata**, una rete neurale (PosteriorNet) impara a stimare direttamente la credenza a partire dalle osservazioni: è più flessibile e veloce in esecuzione, ma necessita di una fase di apprendimento ed è meno interpretabile.
+Questo lavoro mette a confronto due modi di realizzare un agente basato sull'**Active Inference**, teorico nel quale l'agente mantiene una credenza probabilistica sullo stato del mondo e seleziona le proprie azioni minimizzando l'Expected Free Energy (EFE), così da bilanciare l'acquisizione di informazione con il raggiungimento dei propri obiettivi. Entrambe le modalità adottano il medesimo criterio decisionale e si distinguono per il modo in cui l'agente costruisce la propria credenza. Nel primo caso, quello dell'inferenza esplicita, la credenza viene aggiornata mediante il teorema di Bayes a partire da un modello del mondo definito dal progettista; si tratta di un approccio trasparente e facilmente controllabile, che tuttavia presuppone una conoscenza preventiva del funzionamento dell'ambiente. Nel secondo caso, quello dell'inferenza ammortizzata, una rete neurale denominata PosteriorNet apprende a stimare direttamente la credenza a partire dalle osservazioni; l'approccio risulta più flessibile e rapido in fase di esecuzione, ma richiede una fase di addestramento e offre una minore interpretabilità.
 
-I due metodi seguono il caso di studio di una tesi precedente, in cui l'agente controllava un drone (UAV) esposto a sensori rumorosi e ad anomalie. In questo lavoro lo stesso schema è stato trasferito in un **gioco**, una versione di Snake con ostacoli in cui il serpente non vede la mela, ma deve capire dove si trova usando un "olfatto" sempre disponibile ma poco affidabile e un "radar" preciso ma costoso. Il gioco conserva tutti gli elementi del caso originale (uno stato nascosto, osservazioni rumorose e parziali, un'azione per raccogliere informazione e un vincolo di risorsa), ma rende il comportamento dell'agente **visibile**: chi osserva può vedere passo dopo passo cosa il serpente percepisce, cosa crede e perché sceglie una certa mossa.
+I due metodi riprendono il caso di studio di una tesi precedente, nella quale un agente era incaricato del controllo di un drone (UAV) soggetto a sensori rumorosi e a condizioni anomale. In questo lavoro il medesimo schema è stato trasposto in un contesto ludico, una variante del gioco Snake con ostacoli in cui il serpente non vede la mela e deve dedurne la posizione servendosi di **un "olfatto"**, sempre disponibile ma poco affidabile, e di **un "radar"**, preciso ma oneroso. Il gioco mantiene gli elementi essenziali del caso originale, ossia uno stato non direttamente osservabile, osservazioni rumorose e parziali, un'azione dedicata alla raccolta di informazione e un vincolo sulle risorse, e permette in più di rendere visibile il comportamento dell'agente: l'osservatore può seguire passo dopo passo ciò che il serpente percepisce, ciò che crede e le ragioni per cui sceglie una determinata mossa.
 
-L'obiettivo del lavoro si divide dunque in due. Da una parte, implementare i due metodi e confrontarli sperimentalmente, osservando come gestiscono l'incertezza, quando scelgono di raccogliere informazione e quanto la fase di apprendimento della rete influisce sulle prestazioni. Dall'altra, realizzare un'applicazione web, pubblicata su GitHub Pages, che mostri questi comportamenti in modo interattivo e comprensibile anche a chi non conosce la teoria.
+Gli obiettivi del lavoro sono due. Il primo consiste nell'implementare i due metodi e nel confrontarli sperimentalmente, analizzando il modo in cui gestiscono l'incertezza, le circostanze in cui scelgono di raccogliere informazione e l'effetto della fase di apprendimento della rete sulle prestazioni. Il secondo consiste nella realizzazione di un'applicazione web, pubblicata tramite GitHub Pages, che illustri tali comportamenti in forma interattiva e accessibile anche a chi non abbia familiarità con la teoria.
 
 ## Capitolo 1: Impostazione del lavoro e quadro sperimentale
 
 
 ### 1.1 Dal caso di studio UAV al gioco
 
-L'inizio di questo lavoro è la tesi "un caso di studio in contesto UAV", in cui un agente di Active Inference controlla un drone (UAV). Il drone deve capire in quale regime operativo si trova (normale, perturbazione o surriscaldamento) a partire da una vibrazione sempre misurata ma ambigua, e può attivare un sensore di temperatura, più informativo ma costoso, per chiarire la situazione prima di intervenire con il raffreddamento.
+Il punto di partenza del lavoro è la tesi Structural Inductive Biases per la cyberdefence: un caso di studio in contesto UAV, nella quale un agente di Active Inference controlla un drone. Il drone deve riconoscere il proprio regime operativo (normale, perturbazione o surriscaldamento) a partire da una misura di vibrazione sempre disponibile ma ambigua, e ha la possibilità di attivare un sensore di temperatura, più informativo ma costoso, per chiarire la situazione prima di intervenire con il sistema di raffreddamento.
 
-Per rendere visibile il comportamento dell'agente, questo schema è stato trasferito in un gioco. La scelta è caduta su **Snake** per tre motivi:
+Allo scopo di rendere osservabile il comportamento dell'agente, questo schema è stato trasferito in un gioco, e la scelta è ricaduta su Snake per diverse ragioni. Si tratta anzitutto di un gioco ampiamente conosciuto, il che consente all'osservatore di concentrarsi sulle decisioni dell'agente senza dover apprendere regole nuove. Il gioco si svolge inoltre su una griglia con mosse discrete, una caratteristica che si adatta bene a un modello con stati e azioni discreti come quello della tesi di riferimento. Infine, Snake si presta in modo naturale a un problema di osservabilità parziale: è sufficiente impedire al serpente di vedere la mela perché il gioco diventi un problema di inferenza, nel quale l'agente deve stimare la posizione del proprio obiettivo.
 
-- È un gioco noto a tutti, quindi chi osserva non deve imparare regole nuove e può concentrarsi sulle scelte dell'agente;
-- Si svolge su una griglia con mosse discrete, adatta a un modello con stati e azioni discreti come quello della tesi di riferimento;
-- Si presta in modo naturale a un problema di **osservabilità parziale**: basta che il serpente non veda la mela per trasformare il gioco in un problema di inferenza, in cui l'agente deve capire dove si trova il suo obiettivo.
-
-Nel gioco il serpente, quindi, **non vede la mela**. Per capire dove si trova dispone di due sensori: un **olfatto**, sempre attivo ma poco affidabile, e un **radar**, molto preciso ma utilizzabile solo su richiesta e a costo di energia. La [Tabella 1.1](#tabella-11) mostra come ogni elemento del caso del drone trova il suo corrispondente nel gioco.
+Nel gioco, dunque, il serpente **non vede la mela** e per localizzarla dispone di due sensori: **un olfatto**, sempre attivo ma poco affidabile, e **un radar**, molto preciso ma utilizzabile soltanto su richiesta e a fronte di un consumo di energia. La [Tabella 1.1](#tabella-11) riporta la corrispondenza tra gli elementi del caso di studio del drone e quelli del gioco.
 
 <a id="tabella-11"></a>
 
@@ -53,60 +49,55 @@ Nel gioco il serpente, quindi, **non vede la mela**. Per capire dove si trova di
 
 *Tabella 1.1 – Corrispondenza tra il caso di studio del drone e il gioco*
 
-La traduzione conserva tutti gli elementi che rendono interessante il problema originale: uno stato che l'agente non può osservare direttamente, osservazioni rumorose e parziali, un'azione che serve solo a raccogliere informazioni e un costo che impedisce di usarla sempre. In questo modo l'agente si trova davanti allo stesso dilemma del drone: **informarsi prima di agire o agire subito con le informazioni che ha**.
+La trasposizione conserva gli aspetti che rendono interessante il problema originale: uno stato che l'agente non può osservare direttamente, osservazioni rumorose e parziali, un'azione il cui unico scopo è raccogliere informazione e un costo che ne limita l'impiego. L'agente si trova così di fronte allo stesso dilemma del drone, ovvero **se informarsi prima di agire oppure agire immediatamente sulla base delle informazioni di cui dispone**.
 
-Cambiano invece alcuni aspetti tecnici del modello. Le osservazioni del serpente sono **categorie** (una delle quattro direzioni) e non grandezze continue come vibrazione e temperatura: la likelihood si descrive quindi con tabelle di probabilità invece che con distribuzioni gaussiane. Inoltre, al posto di un'unica azione correttiva, il serpente ha quattro mosse, che cambiano in modi diversi la posizione relativa della mela. I due metodi di inferenza e il criterio decisionale basato sull'EFE, invece, restano **identici** a quelli della tesi di riferimento: cambia solo il problema a cui vengono applicati, non il modo in cui funzionano.
+Alcuni aspetti tecnici del modello, invece, cambiano. Le osservazioni del serpente sono categoriche, in quanto ciascun sensore restituisce una delle quattro direzioni, mentre nel caso del drone vibrazione e temperatura erano grandezze continue; di conseguenza la likelihood viene descritta mediante tabelle di probabilità anziché mediante distribuzioni gaussiane. Inoltre, al posto di un'unica azione correttiva, il serpente dispone di quattro mosse, ciascuna delle quali modifica in modo diverso la posizione relativa della mela. Restano invece invariati i due metodi di inferenza e il criterio decisionale basato sull'EFE: a cambiare è il problema a cui vengono applicati, mentre il loro funzionamento rimane quello della tesi di riferimento.
 
 
 ### 1.2 Architettura del sistema e ciclo di interazione
 
-Come nella tesi di riferimento, il sistema è diviso in tre moduli concettualmente distinti: il **mondo**, l'**agente** e l'**attuatore**. Questa separazione serve a distinguere ciò che accade davvero nel gioco da ciò che l'agente crede e decide: l'agente non ha mai accesso diretto allo stato del gioco, ma solo alle osservazioni che il mondo gli fornisce.
+Analogamente a quanto avviene nella tesi di riferimento, il sistema è organizzato in tre moduli concettualmente distinti: **il mondo**, **l'agente** e **l'attuatore**. Tale separazione consente di distinguere ciò che accade effettivamente nel gioco da ciò che l'agente crede e decide, poiché l'agente non accede mai direttamente allo stato del gioco ma soltanto alle osservazioni che il mondo gli fornisce.
 
-**Il mondo** è il gioco vero e proprio: la griglia, il serpente, la mela, gli ostacoli e l'energia. Conosce la posizione reale della mela e, a ogni passo, genera le osservazioni tramite il **modulo sensoriale**: l'olfatto, sempre presente, e il radar, solo se è stato attivato nel passo precedente. Il radar è *one-shot*: dopo una lettura si spegne e va riattivato.
+**Il mondo** corrisponde al gioco vero e proprio e comprende la griglia, il serpente, la mela, gli ostacoli e l'energia disponibile. Esso conosce la posizione reale della mela e, a ogni passo, genera le osservazioni attraverso il modulo sensoriale, che restituisce sempre la lettura dell'olfatto e, se attivato nel passo precedente, anche quella del radar. Il radar funziona in modalità one-shot: dopo una lettura si disattiva e deve essere nuovamente attivato.
 
-**L'agente** riceve le osservazioni e svolge due compiti:
-- **Aggiorna la propria credenza** q(s) su dove si trovi la mela. È qui che i due metodi si differenziano: il primo metodo utilizza l'aggiornamento Bayesiano esplicito mentre il secondo metodo utilizza la PosteriorNet;
-- **Sceglie l'azione** valutando l'Expected Free Energy di ciascuna delle cinque azioni possibili (quattro mosse e il radar). Questo passo è identico per entrambi i metodi.
+**L'agente** riceve le osservazioni e svolge due compiti. Il primo è l'aggiornamento della propria credenza q(s) sulla posizione della mela, ed è in questa fase che i due metodi si differenziano, poiché il primo ricorre all'aggiornamento bayesiano esplicito e il secondo alla PosteriorNet. Il secondo compito è la scelta dell'azione, effettuata valutando l'Expected Free Energy di ciascuna delle cinque azioni possibili, ossia le quattro mosse e il radar; questa fase è identica per entrambi i metodi.
 
-**L'attuatore** riceve l'azione scelta e la applica al mondo. Prima di farlo controlla i **vincoli fisici**: se l'agente sceglie il radar senza avere abbastanza energia, il serpente prosegue dritto senza scansionare; se la mossa scelta porterebbe contro un muro, un ostacolo o il proprio corpo, viene eseguita la mossa successiva nell'ordine di preferenza dell'agente. Come nella tesi di riferimento, i vincoli sono applicati **dopo** la decisione, così il criterio decisionale resta lo stesso per entrambi i metodi e i limiti fisici restano una proprietà del mondo.
+**L'attuatore** riceve l'azione selezionata e la applica al mondo, dopo averne verificato la compatibilità con i vincoli fisici. Se l'agente sceglie il radar senza disporre di energia sufficiente, il serpente prosegue in linea retta senza effettuare la scansione; se invece la mossa scelta lo porterebbe contro un muro, un ostacolo o il proprio corpo, viene eseguita la mossa successiva nell'ordine di preferenza dell'agente. Come nella tesi di riferimento, i vincoli vengono applicati dopo la decisione: in questo modo il criterio decisionale rimane lo stesso per entrambi i metodi e i limiti fisici restano una proprietà del mondo.
 
-A ogni passo del gioco il ciclo di interazione si svolge così:
+A ogni passo del gioco il ciclo di interazione si svolge nei seguenti punti:
 
 1. Il mondo produce un'osservazione o<sub>t</sub> tramite il modulo sensoriale;
-2. L'agente aggiorna la propria credenza q(s<sub>t</sub>) a partire da o<sub>t</sub> e dalla mossa precedente;
-3. L'agente calcola l'EFE di ogni azione e sceglie quella con valore minimo;
-4. L'attuatore applica i vincoli fisici ed esegue l'azione: il serpente si muove, consuma energia se ha usato il radar e, se raggiunge la mela, la mangia e ricarica l'energia;
-5. Il ciclo riprende dal punto 1 con la nuova posizione.
+2. L'agente aggiorna la propria credenza q(s<sub>t</sub>) sulla base di o<sub>t</sub> e della mossa precedente;
+3. L'agente calcola l'EFE di ciascuna azione e sceglie quella di valore minimo;
+4. L'attuatore applica i vincoli fisici ed esegue l'azione: il serpente si sposta oppure, nel caso del radar, prosegue in linea retta attivando la scansione, che rappresenta l'unica azione a consumare energia; se raggiunge la mela, la mangia e ricarica l'energia;
+5. Il ciclo riprende dalla prima fase a partire dalla nuova posizione.
 
-Quando il serpente mangia la mela o va KO, la mela viene riposizionata e la credenza dell'agente riparte dalla distribuzione uniforme, cioè dal 25% per ogni direzione. Nel caso di KO la partita ricomincia, ma l'agente resta lo stesso: in questo modo la PosteriorNet non dimentica ciò che ha imparato nelle partite precedenti.
+Quando il serpente mangia la mela o subisce un KO, la mela viene riposizionata e la credenza dell'agente torna alla distribuzione uniforme, che assegna il 25% di probabilità a ciascuna direzione. In caso di KO la partita ricomincia, ma l'agente viene mantenuto, così che la PosteriorNet conservi quanto appreso nelle partite precedenti.
 
-Questa struttura permette di capire sia le grandezze legate all'inferenza (credenza, entropia, VFE) sia le scelte dell'agente (azioni guidate dall'EFE). Nel sito, il pannello laterale mostra proprio questi passaggi in tempo reale: *cosa sente* il serpente (punto 1), *cosa crede* (punto 2), *cosa decide* e *perché* (punto 3 e 4).
+Questa struttura consente di interpretare sia le grandezze legate all'inferenza, come la credenza, l'entropia e la VFE, sia le scelte dell'agente guidate dall'EFE. Nel sito, il pannello laterale mostra tali passaggi in tempo reale seguendo le fasi del ciclo: la sezione dedicata a ciò che il serpente percepisce corrisponde alla prima fase, quella relativa a ciò che crede alla seconda, mentre le sezioni che illustrano la decisione e le sue motivazioni corrispondono alla terza e alla quarta.
 
 ### 1.3 Variabili del problema: stato nascosto, osservazioni, azioni
 
-All'interno del ciclo descritto nella sezione 1.2, il problema viene formalizzato mediante variabili discrete, ossia variabili che assumono valori in un insieme finito rispetto al caso del drone, in cui lo stato latente e le azioni erano discrete mentre le osservazioni di vibrazione e temperatura erano grandezze continue. Possiamo distinguere tre tipi di variabili: lo stato nascosto, che descrive il mondo; le osservazioni, che descrivono ciò che l'agente percepisce; le azioni, che descrivono ciò che l'agente può fare.
+Coerentemente con l'impostazione della tesi di riferimento, all'interno del ciclo descritto nella sezione 1.2 il problema viene formalizzato mediante variabili discrete, ossia variabili che assumono valori in un insieme finito. Rispetto al caso del drone, in cui lo stato latente e le azioni erano discreti mentre le osservazioni di vibrazione e temperatura erano grandezze continue, nel presente lavoro anche le osservazioni hanno natura discreta, poiché ciascun sensore restituisce una delle quattro direzioni possibili. Si distinguono pertanto tre insiemi di variabili: lo stato nascosto, che descrive la condizione del mondo; le osservazioni, che rappresentano l'informazione percepita dall'agente; le azioni, che costituiscono le sue possibilità di intervento sull'ambiente.
 
 #### Stato nascosto
 
-Lo stato nascosto al tempo t è la **direzione in cui si trova la mela rispetto alla testa del serpente**:
+Lo stato nascosto al tempo t corrisponde alla **direzione in cui si trova la mela rispetto alla testa del serpente**:
 
 $$s_t \in \{\text{su},\ \text{giù},\ \text{sinistra},\ \text{destra}\}$$
 
-Lo stato si ottiene confrontando la posizione della mela con quella della testa e scegliendo la direzione in cui la distanza è maggiore: se la mela è più lontana in orizzontale che in verticale, lo stato è "sinistra" o "destra", altrimenti "su" o "giù".
+Lo stato viene determinato confrontando la posizione della mela con quella della testa e individuando l'asse lungo il quale la distanza è maggiore: se lo scostamento orizzontale è maggiore o uguale a quello verticale, lo stato assume il valore "sinistra" o "destra", altrimenti "su" o "giù". Lo stato rappresenta quindi la direzione prevalente in cui si trova la mela, e non il percorso più breve per raggiungerla.
 
-Lo stato si dice **nascosto** perché il serpente non vede la mela: sullo schermo la vede solo chi osserva. L'agente può solo farsene un'idea attraverso le osservazioni, e il suo compito a ogni passo è proprio stimare questo stato.
+Lo stato è detto nascosto perché il serpente non vede la mela, che sullo schermo è visibile soltanto all'osservatore. L'agente può farsene un'idea esclusivamente attraverso le osservazioni, e il suo compito a ogni passo consiste proprio nello stimare tale stato.
 
 #### Osservazioni
 
-A ogni passo l'agente riceve un'osservazione o<sub>t</sub> composta da:
+A ogni passo l'agente riceve un'osservazione o<sub>t</sub> che può provenire da due canali sensoriali. Il primo è l'olfatto, sempre disponibile, che indica una delle quattro direzioni ed è corretto nel 55% dei casi; nel restante 45% segnala una delle altre tre direzioni, ciascuna con probabilità pari al 15%. Si tratta quindi di un indizio debole, analogo alla vibrazione del drone, che da solo non consente di distinguere con sicurezza gli stati. Il secondo canale è il radar, disponibile soltanto nel passo successivo alla sua attivazione, che indica anch'esso una delle quattro direzioni ma risulta corretto nel 95% dei casi, con un errore di circa l'1,7% per ciascuna delle altre tre. Il radar svolge il ruolo che nella tesi di riferimento era affidato alla temperatura: fornisce un'informazione molto accurata, ma deve essere richiesto esplicitamente mediante un'azione dedicata e, dopo una lettura, si disattiva.
 
-- L'**olfatto**, sempre disponibile: indica una delle quattro direzioni ed è corretto il **55%** delle volte. Nel restante 45% indica una delle altre tre direzioni, con il 15% di probabilità ciascuna. Da solo è quindi un indizio debole, simile alla vibrazione del drone, che non basta a distinguere con sicurezza gli stati;
-- Il **radar**, disponibile solo nel passo successivo alla sua attivazione: indica una delle quattro direzioni ed è corretto il **95%** delle volte (circa l'1,7% per ciascuna delle altre tre). È l'equivalente della temperatura del drone: molto informativo, ma da "comprare" con un'azione apposita. Il radar è *one-shot*: dopo una lettura si spegne.
+La disponibilità della lettura del radar è rappresentata da una maschera mt ∈ {0, 1}, che assume valore 1 esclusivamente nel passo in cui la lettura è presente, ossia nel passo successivo all'attivazione del radar. Nell'interfaccia del gioco l'attivazione del radar è resa visibile da un cerchio giallo attorno alla testa del serpente, che segnala all'osservatore il momento in cui l'agente sceglie di raccogliere informazione; la lettura corrispondente viene acquisita al passo seguente. L'osservazione assume quindi due forme:
 
-La presenza o assenza del radar è indicata da una **maschera** m<sub>t</sub> ∈ {0, 1}, che assume valore 1 esclusivamente nel passo in cui la lettura è presente, ossia nel passo successivo all'attivazione del radar. L'osservazione assume quindi due forme:
-
-- Se il radar non è attivo (m<sub>t</sub> = 0): o<sub>t</sub> = [olfatto<sub>t</sub>]
-- Se il radar è attivo (m<sub>t</sub> = 1): o<sub>t</sub> = [olfatto<sub>t</sub>, radar<sub>t</sub>]
+- In assenza della lettura del radar (m<sub>t</sub> = 0): o<sub>t</sub> = [olfatto<sub>t</sub>]
+- In presenza della lettura del radar (m<sub>t</sub> = 1): o<sub>t</sub> = [olfatto<sub>t</sub>, radar<sub>t</sub>]
 
 #### Azioni
 
@@ -114,7 +105,7 @@ L'agente può scegliere tra cinque azioni discrete:
 
 $$a_t \in \{\text{su},\ \text{giù},\ \text{sinistra},\ \text{destra},\ \text{radar}\}$$
 
-- le quattro **mosse** sono le azioni **pragmatiche**: spostano la testa del serpente di una cella e cambiano la posizione relativa della mela, avvicinando l'agente al suo obiettivo;
-- il **radar** è l'azione **epistemica**: non serve ad avvicinarsi alla mela ma a raccogliere informazione. Quando viene scelto, il serpente prosegue dritto nella direzione in cui si stava muovendo e attiva il radar, che fornirà la sua lettura nel passo successivo. È l'unica azione che consuma energia.
+Le quattro mosse costituiscono le azioni pragmatiche: spostano la testa del serpente di una cella e modificano la posizione relativa della mela, avvicinando l'agente al proprio obiettivo. Il radar costituisce invece l'azione epistemica, il cui scopo non è avvicinarsi alla mela ma acquisire informazione. Quando viene selezionato, il serpente prosegue nella direzione in cui si stava muovendo e attiva il radar, la cui lettura sarà disponibile al passo successivo; è inoltre l'unica azione che comporta un consumo di energia.
 
-Come nel caso del drone, il serpente deve decidere a ogni passo se **muoversi** con le informazioni che ha o **fermarsi a informarsi**, pagando un costo. Le mosse sono inoltre soggette a un vincolo fisico: il serpente non può invertire direzione su sé stesso, come nel gioco Snake classico.
+Come nel caso del drone, a ogni passo il serpente deve quindi stabilire se muoversi sulla base delle informazioni di cui dispone oppure investire parte della propria energia per acquisirne di nuove. Le mosse sono infine soggette a un vincolo fisico, analogo a quello del gioco Snake tradizionale: il serpente non può invertire la propria direzione di marcia ripiegando su sé stesso.
+
