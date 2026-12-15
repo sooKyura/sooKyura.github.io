@@ -81,3 +81,40 @@ A ogni passo del gioco il ciclo di interazione si svolge così:
 Quando il serpente mangia la mela o va KO, la mela viene riposizionata e la credenza dell'agente riparte dalla distribuzione uniforme, cioè dal 25% per ogni direzione. Nel caso di KO la partita ricomincia, ma l'agente resta lo stesso: in questo modo la PosteriorNet non dimentica ciò che ha imparato nelle partite precedenti.
 
 Questa struttura permette di capire sia le grandezze legate all'inferenza (credenza, entropia, VFE) sia le scelte dell'agente (azioni guidate dall'EFE). Nel sito, il pannello laterale mostra proprio questi passaggi in tempo reale: *cosa sente* il serpente (punto 1), *cosa crede* (punto 2), *cosa decide* e *perché* (punto 3 e 4).
+
+### 1.3 Variabili del problema: stato nascosto, osservazioni, azioni
+
+All'interno del ciclo descritto nella sezione 1.2, il problema viene formalizzato mediante variabili discrete, ossia variabili che assumono valori in un insieme finito rispetto al caso del drone, in cui lo stato latente e le azioni erano discrete mentre le osservazioni di vibrazione e temperatura erano grandezze continue. Possiamo distinguere tre tipi di variabili: lo stato nascosto, che descrive il mondo; le osservazioni, che descrivono ciò che l'agente percepisce; le azioni, che descrivono ciò che l'agente può fare.
+
+#### Stato nascosto
+
+Lo stato nascosto al tempo t è la **direzione in cui si trova la mela rispetto alla testa del serpente**:
+
+$$s_t \in \{\text{su},\ \text{giù},\ \text{sinistra},\ \text{destra}\}$$
+
+Lo stato si ottiene confrontando la posizione della mela con quella della testa e scegliendo la direzione in cui la distanza è maggiore: se la mela è più lontana in orizzontale che in verticale, lo stato è "sinistra" o "destra", altrimenti "su" o "giù".
+
+Lo stato si dice **nascosto** perché il serpente non vede la mela: sullo schermo la vede solo chi osserva. L'agente può solo farsene un'idea attraverso le osservazioni, e il suo compito a ogni passo è proprio stimare questo stato.
+
+#### Osservazioni
+
+A ogni passo l'agente riceve un'osservazione o<sub>t</sub> composta da:
+
+- L'**olfatto**, sempre disponibile: indica una delle quattro direzioni ed è corretto il **55%** delle volte. Nel restante 45% indica una delle altre tre direzioni, con il 15% di probabilità ciascuna. Da solo è quindi un indizio debole, simile alla vibrazione del drone, che non basta a distinguere con sicurezza gli stati;
+- Il **radar**, disponibile solo nel passo successivo alla sua attivazione: indica una delle quattro direzioni ed è corretto il **95%** delle volte (circa l'1,7% per ciascuna delle altre tre). È l'equivalente della temperatura del drone: molto informativo, ma da "comprare" con un'azione apposita. Il radar è *one-shot*: dopo una lettura si spegne.
+
+La presenza o assenza del radar è indicata da una **maschera** m<sub>t</sub> ∈ {0, 1}, che assume valore 1 esclusivamente nel passo in cui la lettura è presente, ossia nel passo successivo all'attivazione del radar. L'osservazione assume quindi due forme:
+
+- Se il radar non è attivo (m<sub>t</sub> = 0): o<sub>t</sub> = [olfatto<sub>t</sub>]
+- Se il radar è attivo (m<sub>t</sub> = 1): o<sub>t</sub> = [olfatto<sub>t</sub>, radar<sub>t</sub>]
+
+#### Azioni
+
+L'agente può scegliere tra cinque azioni discrete:
+
+$$a_t \in \{\text{su},\ \text{giù},\ \text{sinistra},\ \text{destra},\ \text{radar}\}$$
+
+- le quattro **mosse** sono le azioni **pragmatiche**: spostano la testa del serpente di una cella e cambiano la posizione relativa della mela, avvicinando l'agente al suo obiettivo;
+- il **radar** è l'azione **epistemica**: non serve ad avvicinarsi alla mela ma a raccogliere informazione. Quando viene scelto, il serpente prosegue dritto nella direzione in cui si stava muovendo e attiva il radar, che fornirà la sua lettura nel passo successivo. È l'unica azione che consuma energia.
+
+Come nel caso del drone, il serpente deve decidere a ogni passo se **muoversi** con le informazioni che ha o **fermarsi a informarsi**, pagando un costo. Le mosse sono inoltre soggette a un vincolo fisico: il serpente non può invertire direzione su sé stesso, come nel gioco Snake classico.
