@@ -22,4 +22,7 @@ I due metodi seguono il caso di studio di una tesi precedente, in cui l'agente c
 
 L'obiettivo del lavoro è quindi duplice. Da un lato, implementare i due metodi e confrontarli sperimentalmente, osservando come gestiscono l'incertezza, quando scelgono di raccogliere informazione e quanto la fase di apprendimento della rete influisce sulle prestazioni. Dall'altro, realizzare un'applicazione web, pubblicata su GitHub Pages, che mostri questi comportamenti in modo interattivo e comprensibile anche a chi non conosce la teoria.
 
-### Capitolo 1: Impostazione del lavoro e quadro sperimentale
+## Capitolo 1: Impostazione del lavoro e quadro sperimentale
+
+
+### 1.1 Dal caso di studio UAV al gioco
