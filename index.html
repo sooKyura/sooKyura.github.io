@@ -61,6 +61,36 @@
       </aside>
     </div>
 
+    <!-- RISULTATI: grafici di confronto e dati da scaricare -->
+    <section class="risultati">
+      <h2 class="artbook-titolo">Risultati</h2>
+      <p class="artbook-intro">I grafici confrontano i due agenti mentre giocano. Ogni pulsante in alto fa ripartire da zero i dati del suo agente.</p>
+
+      <div class="controlli controlli-risultati">
+        <label>Passi <input type="number" id="passiVeloci" value="1000" min="100" max="20000" step="100"></label>
+        <button id="btnVeloce" class="small-btn">Simula veloce ⏩</button>
+        <span class="hint" id="statoVeloce"></span>
+        <button id="btnCSV" class="small-btn">Scarica dati (CSV)</button>
+        <button id="btnAzzera" class="small-btn">Azzera dati</button>
+      </div>
+
+      <p class="legenda legenda-risultati">
+        <span class="linea" style="background:#00e5ff"></span> Inferenza esplicita
+        <span class="linea" style="background:#c77dff"></span> Inferenza ammortizzata
+      </p>
+
+      <div class="grafici">
+        <svg id="gMele" viewBox="0 0 520 230"></svg>
+        <svg id="gCorretta" viewBox="0 0 520 230"></svg>
+        <svg id="gEntropia" viewBox="0 0 520 230"></svg>
+        <svg id="gVfe" viewBox="0 0 520 230"></svg>
+        <svg id="gRadar" viewBox="0 0 520 230"></svg>
+        <svg id="gProbRadar" viewBox="0 0 520 230"></svg>
+      </div>
+
+      <div id="riepilogo" class="riepilogo"></div>
+    </section>
+
     <!-- ARTBOOK: gli elementi del gioco -->
     <section class="artbook">
       <h2 class="artbook-titolo">Gli elementi del gioco</h2>
@@ -165,6 +195,7 @@
   <script src="js/activeInference.js"></script>
   <script src="js/inferenzaEsplicita.js"></script>
   <script src="js/inferenzaAmmortizzata.js"></script>
+  <script src="js/registro.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
