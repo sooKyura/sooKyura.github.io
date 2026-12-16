@@ -497,3 +497,88 @@ body {
   color: #fff;
 }
 
+
+/* Risultati: grafici e riepilogo */
+
+.risultati {
+  width: 100%;
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+
+.controlli-risultati {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.controlli-risultati input[type="number"] {
+  width: 90px;
+  background: #111;
+  color: #fff;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 6px;
+  margin-left: 6px;
+}
+
+.legenda-risultati {
+  justify-content: center;
+  border-top: none;
+  margin: 14px 0 6px;
+}
+
+.legenda .linea {
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.grafici {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.grafici svg {
+  width: 100%;
+  height: auto;
+  background: #111;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.g-titolo { fill: #fff; font-size: 13px; font-family: system-ui, sans-serif; }
+.g-asse { fill: var(--muted); font-size: 11px; font-family: system-ui, sans-serif; }
+.g-griglia { stroke: rgba(255, 255, 255, 0.08); stroke-width: 1; }
+
+.riepilogo {
+  margin-top: 20px;
+  overflow-x: auto;
+}
+
+.riepilogo table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.riepilogo th, .riepilogo td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+
+.riepilogo th:first-child, .riepilogo td:first-child {
+  text-align: left;
+  color: var(--muted);
+}
+
+@media (max-width: 520px) {
+  .grafici { grid-template-columns: 1fr; }
+}
+
+
