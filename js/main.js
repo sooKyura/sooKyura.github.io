@@ -65,6 +65,7 @@ let creaAgente = null;  // funzione che crea un agente nuovo
 let mossaPrec;          // la mossa fatta al passo prima 
 let nuovoInizio;        // true se la mela è nuova: il prior torna D
 let belief = AI.D.slice();
+let timerKO = null; // timer della nuova partita dopo un KO
 let ultimaAzione = null;
 let ultimaOss = null;
 let ultimaDecisione = null;  // EFE e probabilità di ogni azione 
@@ -220,7 +221,7 @@ function applica(a) {
     //  if (creaAgente) agente = creaAgente(); // l'agente riparte da zero
     // }, 1500);
     // nuova partita dopo 1,5 secondi: l'agente resta lo stesso, così la PosteriorNet non dimentica quello che ha imparato
-    setTimeout(newGame, 1500);
+    timerKO = setTimeout(newGame, 1500);
     return "ko";
   }
 
@@ -253,8 +254,11 @@ function step() {
   ultimaOss = o;
 
   // l'agente aggiorna la credenza q(s)  (qui differiscono i metodi)
-  //const { q } = agente.aggiorna(o, mossaPrec, nuovoInizio);
-    const { q } = agente.aggiorna(o, mossaPrec, nuovoInizio, sv);
+  // si misura anche quanto tempo impiega (metrica di costo)
+  const t0 = performance.now();
+  const { q, prior, log_L } = agente.aggiorna(o, mossaPrec, nuovoInizio, sv);
+  // per la PosteriorNet conta solo la forward-pass, misurata dentro l'agente
+  const tempoInferenza = agente.ultimo_tempo ?? performance.now() - t0;
   belief = q;
 
   // l'agente sceglie l'azione con l'EFE (uguale per tutti i metodi)
@@ -269,6 +273,34 @@ function step() {
   mossaPrec = AI.mossa_effettiva(a, dir);
   const evento = applica(a);
   nuovoInizio = evento !== null;
+
+  // REGISTRO: salva le metriche di questo passo (Tabella 1.4 della tesi)
+  const f = AI.vfe(q, prior, log_L);
+  let piuProbabile = 0;
+  for (let i = 1; i < q.length; i++) if (q[i] > q[piuProbabile]) piuProbabile = i;
+  const riga = {
+    stato_vero: AI.STATI[sv],
+    olfatto: AI.STATI[o.olfatto],
+    radar: o.m === 1 ? AI.STATI[o.radar] : "",
+    m: o.m,
+    q_su: q[AI.SU], q_giu: q[AI.GIU], q_sinistra: q[AI.SINISTRA], q_destra: q[AI.DESTRA],
+    credenza_corretta: piuProbabile === sv ? 1 : 0,
+    entropia: AI.entropia(q),
+    vfe: f.vfe, accuracy: f.accuracy, complexity: f.complexity,
+    azione_scelta: AI.NOMI_AZIONI[aScelta],
+    azione: AI.NOMI_AZIONI[a],
+    vincolo: a !== aScelta ? 1 : 0,
+    evento: evento || "",
+    punteggio: score,
+    energia: energia,
+    tempo_inferenza_ms: tempoInferenza,
+    loss: agente.ultima_loss ?? "",
+  };
+  AI.AZIONI.forEach((x, i) => {
+    riga["efe_" + AI.NOMI_AZIONI[x]] = d.efe[i];
+    riga["p_" + AI.NOMI_AZIONI[x]] = d.pi[i];
+  });
+  Registro.aggiungi(riga);
 
   aggiornaInfo();
 }
@@ -443,6 +475,8 @@ function draw() {
 // Ogni pulsante fa ripartire il gioco da zero con il suo agente
 function avvia(funzioneCreaAgente, bottone) {
   creaAgente = funzioneCreaAgente;
+  clearTimeout(timerKO);
+  Registro.nuovaEsecuzione(bottone.id === "btnEsplicita" ? "esplicita" : "ammortizzata");
   newGame();
   agente = creaAgente();
   document.querySelectorAll(".agent-btn").forEach((b) => b.classList.remove("active"));
@@ -496,8 +530,51 @@ btnPasso.addEventListener("click", () => {
   draw();
 });
 
+// RISULTATI: simulazione veloce, CSV e azzeramento
+const btnVeloce = document.getElementById("btnVeloce");
+const btnCSV = document.getElementById("btnCSV");
+const btnAzzera = document.getElementById("btnAzzera");
+const statoVeloce = document.getElementById("statoVeloce");
+
+// Esegue molti passi senza aspettare il timer, a blocchi di 50 per non bloccare la pagina
+function simulaVeloce(totale) {
+  if (!agente) {
+    alert("Prima scegli un agente con uno dei due pulsanti.");
+    return;
+  }
+  pausa = true;
+  btnPausa.textContent = "Riprendi";
+  btnVeloce.disabled = true;
+  let fatti = 0;
+  function blocco() {
+    for (let k = 0; k < 50 && fatti < totale; k++) {
+      if (gameOver) {            // dopo un KO si riparte subito, senza aspettare 1,5 secondi
+        clearTimeout(timerKO);
+        newGame();
+      }
+      step();
+      fatti++;
+    }
+    statoVeloce.textContent = `${fatti} / ${totale} passi`;
+    if (fatti < totale) {
+      setTimeout(blocco, 0);
+    } else {
+      draw();
+      Registro.disegna();
+      btnVeloce.disabled = false;
+      statoVeloce.textContent = `Fatto: ${totale} passi`;
+    }
+  }
+  blocco();
+}
+
+btnVeloce.addEventListener("click", () => simulaVeloce(Number(document.getElementById("passiVeloci").value)));
+btnCSV.addEventListener("click", Registro.scaricaCSV);
+btnAzzera.addEventListener("click", Registro.azzera);
+
 // Ciclo del gioco
 newGame();
+Registro.disegna();
 svuotaPannello();
 draw();
-avviaTimer();
+avviaTimer()
