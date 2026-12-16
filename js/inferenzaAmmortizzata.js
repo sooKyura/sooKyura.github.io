@@ -180,7 +180,10 @@ class AgentePosteriorNet {
     const x = feature(o, mossa_prec);
 
     // inferenza ammortizzata: UNA forward-pass
+    // si misura il tempo della sola forward-pass (il training non fa parte dell'inferenza)
+    const t0 = performance.now();
     const q = AI.normalizza(this.net.forward(x).q);
+    this.ultimo_tempo = performance.now() - t0;
 
     // training online supervisionato
     // Etichetta: la direzione vera della mela quando è stata generata o_t.
