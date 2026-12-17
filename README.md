@@ -217,11 +217,11 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 
 | Gruppo | Metriche | Domanda di ricerca |
 |---|---|---|
-| Credenza | probabilità q(s), entropia H(q), accuratezza della credenza | i |
-| Free energy | VFE, accuracy, complexity | i |
-| Decisione | azione scelta, EFE e probabilità delle azioni, uso del radar, interventi dei vincoli | ii |
-| Andamento del gioco | mele mangiate, passi per mela, KO, punteggio massimo, energia | iii |
-| Costo e apprendimento | tempo di inferenza per passo, loss della PosteriorNet | iii |
+| Credenza | probabilità q(s), entropia H(q), accuratezza della credenza | 1 |
+| Free energy | VFE, accuracy, complexity | 1 |
+| Decisione | azione scelta, EFE e probabilità delle azioni, uso del radar, interventi dei vincoli | 2 |
+| Andamento del gioco | mele mangiate, passi per mela, KO, punteggio massimo, energia | 3 |
+| Costo e apprendimento | tempo di inferenza per passo, loss della PosteriorNet | 3 |
 
 *Tabella 1.4 – Metriche registrate e domande di ricerca associate*
 
