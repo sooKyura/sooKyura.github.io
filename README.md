@@ -172,7 +172,7 @@ Gli elementi che i due metodi condividono e quelli che li differenziano sono ria
 
 <a id="tabella-13"></a>
 
-| | Metodo A – Inferenza esplicita | Metodo B – PosteriorNet |
+| | Metodo Inferenza esplicita | Metodo PosteriorNet |
 |---|---|---|
 | Calcolo della credenza | aggiornamento bayesiano con matrici A e B | forward-pass di una rete neurale |
 | Conoscenze richieste a priori | modello completo di osservazioni e transizioni | struttura della rete e dati di addestramento |
