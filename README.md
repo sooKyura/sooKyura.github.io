@@ -23,6 +23,7 @@ I due metodi riprendono il caso di studio di una tesi precedente, nella quale un
 
 Gli obiettivi del lavoro sono due. Il primo consiste nell'implementare i due metodi e nel confrontarli sperimentalmente, analizzando il modo in cui gestiscono l'incertezza, le circostanze in cui scelgono di raccogliere informazione e l'effetto della fase di apprendimento della rete sulle prestazioni. Il secondo consiste nella realizzazione di un'applicazione web, pubblicata tramite GitHub Pages, che illustri tali comportamenti in forma interattiva e accessibile anche a chi non abbia familiarità con la teoria.
 
+
 ## Capitolo 1: Impostazione del lavoro e quadro sperimentale
 
 
@@ -226,3 +227,9 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 *Tabella 1.4 – Metriche registrate e domande di ricerca associate*
 
 
+## Capitolo 2: Formalizzazione: modello generativo, VFE ed EFE
+
+
+### 2.1 Notazione
+
+l
