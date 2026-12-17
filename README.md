@@ -232,4 +232,4 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 
 ### 2.1 Notazione
 
-l $$q(s) = D = \left(\tfrac{1}{4},\ \tfrac{1}{4},\ \tfrac{1}{4},\ \tfrac{1}{4}\right)$$
+l $$p(s_{t+1} \mid s_{1:t}, a_{1:t}) = p(s_{t+1} \mid s_t, a_t) \qquad\qquad p(o_t \mid s_{1:t}) = p(o_t \mid s_t)$$
