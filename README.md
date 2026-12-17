@@ -193,3 +193,36 @@ Il confronto tra i due metodi si basa su alcune domande di ricerca, relative al 
 3. La PosteriorNet è in grado di raggiungere prestazioni paragonabili a quelle dell'inferenza esplicita, riducendo nel contempo il costo computazionale di ciascun passo, e quale peso ha la fase iniziale di apprendimento?
 
 A partire da queste domande vengono formulate tre ipotesi. Per quanto riguarda la prima, ci si attende che il Metodo Inferenza esplicita + EFE fornisca fin dall'inizio una credenza coerente con le osservazioni, mentre il Metodo Inferenza ammortizzata con PosteriorNet + EFE dovrebbe partire da una credenza poco informativa, caratterizzata da un'entropia elevata, destinata a diventare via via più precisa man mano che l'addestramento procede. Riguardo alla seconda, si suppone che la combinazione tra valore epistemico e valore pragmatico spinga l'EFE a favorire il radar quando le indicazioni dell'olfatto lasciano il serpente nell'incertezza, e a preferire invece gli spostamenti quando la credenza è già concentrata su una direzione. Per la terza, infine, si ipotizza che, una volta superata la fase di apprendimento, la PosteriorNet ottenga prestazioni vicine a quelle del Metodo Inferenza esplicita + EFE entro un margine misurabile, con un costo per passo inferiore, dato che l'aggiornamento esplicito viene sostituito da una sola forward-pass.
+
+
+### 1.7	Metriche
+
+Per poter rispondere alle domande di ricerca presentate nella [sezione 1.6](#16-domande-di-ricerca-e-ipotesi), nel corso di ogni esecuzione vengono registrate, passo dopo passo, diverse grandezze che descrivono tanto lo stato interno dell'agente quanto il suo comportamento all'interno del gioco. Per comodità di esposizione, queste grandezze possono essere suddivise in cinque gruppi.
+
+Il primo gruppo riguarda la credenza dell'agente. A ogni passo vengono salvate le probabilità q(s<sub>t</sub>) attribuite alle quattro direzioni, insieme all'entropia H(q), che indica quanto la credenza sia distribuita tra più stati e rappresenta quindi una misura diretta dell'incertezza del serpente. Accanto a queste viene calcolata l'accuratezza della credenza, intesa come la percentuale di passi in cui la direzione ritenuta più probabile corrisponde alla posizione effettiva della mela. Questa grandezza può essere ottenuta soltanto a posteriori, dal momento che la posizione reale della mela non è mai nota all'agente durante la partita.
+
+Un secondo insieme di grandezze deriva dalla free energy. Oltre alla Variational Free Energy (VFE) vengono registrate le sue due componenti, accuracy e complexity, che aiutano a capire da un lato quanto l'agente riesca a spiegare le osservazioni ricevute e dall'altro quanto debba rivedere la propria credenza rispetto alle previsioni. Per il Metodo Inferenza ammortizzata tali valori hanno una funzione puramente diagnostica: vengono calcolati a partire dal modello generativo fissato, che la rete non utilizza, così da poter essere confrontati con quelli del Metodo Inferenza esplicita.
+
+Le scelte dell'agente sono descritte da un terzo gruppo di metriche, che comprende per ogni passo l'azione selezionata, il valore di EFE e la probabilità associati a ciascuna delle cinque azioni possibili e gli eventuali interventi dei vincoli fisici, ossia i casi in cui l'attuatore sostituisce l'azione scelta perché non eseguibile. Un'attenzione particolare viene dedicata al radar: osservare quanto spesso viene utilizzato, e in quali condizioni di incertezza, permette di stabilire se l'agente ricorra all'azione epistemica in modo mirato
+
+Il quarto gruppo misura l'andamento del gioco vero e proprio, attraverso il numero di mele mangiate, il numero medio di passi necessari per raggiungerne una, il numero di KO, il punteggio massimo ottenuto in una singola partita e l'evoluzione dell'energia nel tempo.
+
+L'ultimo gruppo, infine, è legato soprattutto al confronto con la PosteriorNet. Per entrambi i metodi viene misurato il tempo richiesto dall'inferenza a ciascun passo, mentre per il Metodo Inferenza ammortizzata si registra anche la loss di cross-entropy, utile per seguire l'andamento dell'addestramento della rete.
+
+Tutte le grandezze vengono calcolate direttamente nel browser, nella stessa versione JavaScript del gioco pubblicata nel sito, e memorizzate in un registro con una riga per ogni passo. Il registro può essere scaricato in formato CSV tramite un apposito comando dell'interfaccia e raccoglie i dati di entrambi i metodi, distinti da una colonna che indica a quale agente si riferisce ciascuna riga. Gli stessi dati sono riassunti anche nella sezione dei risultati del sito. Qui una serie di grafici mette a confronto i due agenti, mostrando nel tempo le mele mangiate, l'accuratezza della credenza, l'entropia, la VFE, l'uso del radar e la probabilità di attivarlo, mentre una tabella riporta i valori medi di ciascuna metrica. Per raccogliere in poco tempo un numero adeguato di passi, l'interfaccia consente infine di eseguire la simulazione in modalità accelerata, senza attendere l'intervallo tra un passo e l'altro.
+
+Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto nella [Tabella 1.4](#tabella-14).
+
+<a id="tabella-14"></a>
+
+| Gruppo | Metriche | Domanda di ricerca |
+|---|---|---|
+| Credenza | probabilità q(s), entropia H(q), accuratezza della credenza | i |
+| Free energy | VFE, accuracy, complexity | i |
+| Decisione | azione scelta, EFE e probabilità delle azioni, uso del radar, interventi dei vincoli | ii |
+| Andamento del gioco | mele mangiate, passi per mela, KO, punteggio massimo, energia | iii |
+| Costo e apprendimento | tempo di inferenza per passo, loss della PosteriorNet | iii |
+
+*Tabella 1.4 – Metriche registrate e domande di ricerca associate*
+
+
