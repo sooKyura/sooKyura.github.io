@@ -232,4 +232,4 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 
 ### 2.1 Notazione
 
-l 
+l $o^{\text{olf}}_t \in S$
