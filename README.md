@@ -227,9 +227,9 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 *Tabella 1.4 – Metriche registrate e domande di ricerca associate*
 
 
-## Capitolo 2: Formalizzazione: modello generativo, VFE ed EFE
+## Capitolo 2: Formalizzazione: modello generativo, VFE ed EFE 
 
 
 ### 2.1 Notazione
 
-l
+l $t = 1, \dots, T$. 
