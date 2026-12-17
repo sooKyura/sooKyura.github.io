@@ -147,4 +147,41 @@ I parametri del gioco sono riassunti nella [Tabella 1.2](#tabella-12).
 *Tabella 1.2 – Parametri del gioco*
 
 
-### 1.5 Metodi a confronto (overview)
+### 1.5 Metodi a confronto (overview) 
+
+Questa sezione presenta in modo sintetico i due metodi implementati, la cui formalizzazione e i cui dettagli implementativi sono rimandati ai capitoli successivi. Entrambi seguono il ciclo descritto nella [sezione 1.2](#12-architettura-del-sistema-e-ciclo-di-interazione) e scelgono l'azione minimizzando l'Expected Free Energy; ciò che li distingue è soltanto il modo in cui l'agente ricava, a ogni passo, la propria credenza sulla direzione della mela. Mantenendo invariati il gioco, le osservazioni, le azioni e il criterio decisionale, è possibile osservare l'effetto del solo metodo di inferenza.
+
+
+#### 1.5.1 Metodo Inferenza esplicita + EFE
+
+Nel primo metodo l'agente conserva una distribuzione di credenza q(st) sui quattro stati possibili e la aggiorna a ogni passo applicando il teorema di Bayes. L'aggiornamento mette insieme due informazioni: la previsione della posizione della mela dopo l'ultima mossa, ottenuta tramite le matrici di transizione, e il grado di compatibilità dell'osservazione ricevuta con ciascuno stato, espresso dalle matrici di likelihood dell'olfatto e del radar. Entrambe sono stabilite a priori dal progettista e costituiscono il modello generativo dell'agente.
+
+Si tratta quindi della variante completamente basata sul modello, nella quale tanto l'inferenza quanto la decisione dipendono da quantità esplicite e verificabili. Il metodo funziona correttamente fin dal primo passo e il suo comportamento si presta a essere interpretato con facilità; la qualità delle stime, d'altra parte, dipende interamente dall'accuratezza del modello definito a mano.
+
+
+#### 1.5.2 Metodo Inferenza ammortizzata con PosteriorNet + EFE
+
+Il secondo metodo conserva lo stesso criterio decisionale basato sull'EFE, ma affida la stima della credenza a una rete neurale, la PosteriorNet, che calcola direttamente qθ(st | ot, at-1). La rete riceve in ingresso l'osservazione corrente e la mossa precedente e restituisce, con un'unica forward-pass, una distribuzione sui quattro stati.
+
+L'addestramento avviene in modo supervisionato durante il gioco stesso. La direzione reale della mela, conosciuta dal mondo, viene impiegata soltanto come etichetta per l'apprendimento e non è mai disponibile all'agente nel momento in cui decide. L'approccio risulta più rapido in fase di esecuzione e non richiede di descrivere manualmente il legame tra osservazioni e stati; in compenso, nelle prime fasi la rete non ha ancora imparato a fornire stime affidabili e il comportamento del serpente appare incerto.
+
+
+#### Sintesi del confronto
+
+Gli elementi che i due metodi condividono e quelli che li differenziano sono riassunti nella [Tabella 1.3](#tabella-13).
+
+<a id="tabella-13"></a>
+
+| | Metodo A – Inferenza esplicita | Metodo B – PosteriorNet |
+|---|---|---|
+| Calcolo della credenza | aggiornamento bayesiano con matrici A e B | forward-pass di una rete neurale |
+| Conoscenze richieste a priori | modello completo di osservazioni e transizioni | struttura della rete e dati di addestramento |
+| Fase di apprendimento | assente | presente, online durante il gioco |
+| Interpretabilità | elevata | ridotta |
+| Selezione dell'azione | EFE (comune) | EFE (comune) |
+| Osservazioni, azioni e vincoli | comuni | comuni |
+
+*Tabella 1.3 – Confronto sintetico tra i due metodi*
+
+
+### 1.6
