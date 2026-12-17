@@ -109,3 +109,40 @@ Le quattro mosse costituiscono le azioni pragmatiche: spostano la testa del serp
 
 Come nel caso del drone, a ogni passo il serpente deve quindi stabilire se muoversi sulla base delle informazioni di cui dispone oppure investire parte della propria energia per acquisirne di nuove. Le mosse sono infine soggette a un vincolo fisico, analogo a quello del gioco Snake tradizionale: il serpente non può invertire la propria direzione di marcia ripiegando su sé stesso.
 
+
+### 1.4 Le regole del gioco: ostacoli, energia, crescita
+
+Le regole del gioco stabiliscono il comportamento del mondo, cioè del processo che genera gli stati e le osservazioni con cui l'agente si confronta. Esse riprendono in larga parte quelle del gioco Snake tradizionale, alle quali sono state aggiunte alcune modifiche pensate per avvicinare il problema al caso di studio del drone.
+
+La partita si svolge su una griglia di 15 × 15 celle, delimitata da muri che il serpente non può attraversare. All'inizio il serpente occupa tre celle al centro della griglia ed è rivolto verso destra. La mela viene collocata in una cella libera scelta a caso, a una distanza di almeno quattro celle dalla testa, in modo che non possa essere raggiunta senza una vera attività di ricerca. Ogni volta che il serpente la mangia il punteggio cresce di un punto e la mela viene riposizionata con lo stesso criterio, mentre la lunghezza del serpente aumenta di una cella ogni cinque mele.
+
+La difficoltà cresce nel corso della partita grazie agli ostacoli presenti sulla griglia. All'inizio ne compaiono tre, e a ogni mela mangiata se ne aggiungono altri due, fino a un massimo di quaranta. Anche la loro disposizione cambia ogni volta che la mela viene raccolta, così che il serpente non possa contare su una configurazione già vista.
+
+Al posto della batteria del drone, il serpente dispone di una riserva di energia che parte da 20 unità. Ogni attivazione del radar ne consuma una, mentre ogni mela mangiata ne restituisce cinque. Gli spostamenti, al contrario, sono gratuiti, per cui l'energia pone un limite soltanto all'uso dell'azione epistemica: quando la riserva si esaurisce il radar non può più essere attivato e il serpente prosegue nella propria direzione senza effettuare la scansione.
+
+Il serpente perde la partita quando la sua testa urta un muro, un ostacolo o una parte del proprio corpo. Dopo un breve intervallo inizia una nuova partita, nella quale punteggio, energia e ostacoli tornano ai valori iniziali; l'agente invece non viene sostituito, e la PosteriorNet può quindi continuare ad apprendere da una partita all'altra.
+
+Va sottolineato che tutte queste regole appartengono al mondo e non all'agente. Il modello generativo del serpente descrive soltanto la direzione della mela e il modo in cui questa cambia a seguito delle mosse, senza alcuna rappresentazione di ostacoli, muri o lunghezza del corpo. Questi elementi entrano in gioco solamente attraverso i vincoli fisici che l'attuatore applica dopo la decisione, come visto nella sezione 1.2. Di conseguenza il confronto tra i due metodi riguarda unicamente il modo in cui l'agente stima la posizione della mela, mentre le difficoltà poste dall'ambiente sono identiche per entrambi.
+
+I parametri del gioco sono riassunti nella [Tabella 1.2](#tabella-12).
+
+<a id="tabella-12"></a>
+
+| Parametro | Valore |
+|---|---|
+| Dimensione della griglia | 15 × 15 celle |
+| Lunghezza iniziale del serpente | 3 celle |
+| Bordi | muri non attraversabili |
+| Distanza minima della mela dalla testa | 4 celle |
+| Crescita del serpente | +1 cella ogni 5 mele |
+| Ostacoli iniziali | 3 |
+| Ostacoli aggiunti per ogni mela | 2 |
+| Numero massimo di ostacoli | 40 |
+| Energia iniziale | 20 |
+| Costo del radar | 1 unità di energia |
+| Energia recuperata per ogni mela | 5 |
+
+*Tabella 1.2 – Parametri del gioco*
+
+
+### 1.5 Metodi a confronto (overview)
