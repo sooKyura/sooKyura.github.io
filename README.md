@@ -154,7 +154,7 @@ Questa sezione presenta in modo sintetico i due metodi implementati, la cui form
 
 #### 1.5.1 Metodo Inferenza esplicita + EFE
 
-Nel primo metodo l'agente conserva una distribuzione di credenza q(st) sui quattro stati possibili e la aggiorna a ogni passo applicando il teorema di Bayes. L'aggiornamento mette insieme due informazioni: la previsione della posizione della mela dopo l'ultima mossa, ottenuta tramite le matrici di transizione, e il grado di compatibilità dell'osservazione ricevuta con ciascuno stato, espresso dalle matrici di likelihood dell'olfatto e del radar. Entrambe sono stabilite a priori dal progettista e costituiscono il modello generativo dell'agente.
+Nel primo metodo l'agente conserva una distribuzione di credenza q(s_t) sui quattro stati possibili e la aggiorna a ogni passo applicando il teorema di Bayes. L'aggiornamento mette insieme due informazioni: la previsione della posizione della mela dopo l'ultima mossa, ottenuta tramite le matrici di transizione, e il grado di compatibilità dell'osservazione ricevuta con ciascuno stato, espresso dalle matrici di likelihood dell'olfatto e del radar. Entrambe sono stabilite a priori dal progettista e costituiscono il modello generativo dell'agente.
 
 Si tratta quindi della variante completamente basata sul modello, nella quale tanto l'inferenza quanto la decisione dipendono da quantità esplicite e verificabili. Il metodo funziona correttamente fin dal primo passo e il suo comportamento si presta a essere interpretato con facilità; la qualità delle stime, d'altra parte, dipende interamente dall'accuratezza del modello definito a mano.
 
