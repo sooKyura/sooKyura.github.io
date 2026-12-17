@@ -161,7 +161,7 @@ Si tratta quindi della variante completamente basata sul modello, nella quale ta
 
 #### 1.5.2 Metodo Inferenza ammortizzata con PosteriorNet + EFE
 
-Il secondo metodo conserva lo stesso criterio decisionale basato sull'EFE, ma affida la stima della credenza a una rete neurale, la PosteriorNet, che calcola direttamente qθ(st | ot, at-1). La rete riceve in ingresso l'osservazione corrente e la mossa precedente e restituisce, con un'unica forward-pass, una distribuzione sui quattro stati.
+Il secondo metodo conserva lo stesso criterio decisionale basato sull'EFE, ma affida la stima della credenza a una rete neurale, la PosteriorNet, che calcola direttamente $q_\theta(s_t \mid o_t, a_{t-1})$. La rete riceve in ingresso l'osservazione corrente e la mossa precedente e restituisce, con un'unica forward-pass, una distribuzione sui quattro stati.
 
 L'addestramento avviene in modo supervisionato durante il gioco stesso. La direzione reale della mela, conosciuta dal mondo, viene impiegata soltanto come etichetta per l'apprendimento e non è mai disponibile all'agente nel momento in cui decide. L'approccio risulta più rapido in fase di esecuzione e non richiede di descrivere manualmente il legame tra osservazioni e stati; in compenso, nelle prime fasi la rete non ha ancora imparato a fornire stime affidabili e il comportamento del serpente appare incerto.
 
@@ -184,4 +184,12 @@ Gli elementi che i due metodi condividono e quelli che li differenziano sono ria
 *Tabella 1.3 – Confronto sintetico tra i due metodi*
 
 
-### 1.6
+### 1.6 Domande di ricerca e ipotesi
+
+Il confronto tra i due metodi si basa su alcune domande di ricerca, relative al modo in cui l'agente affronta l'incertezza, alle situazioni in cui decide di raccogliere informazione e all'equilibrio tra prestazioni e costo dell'inferenza ammortizzata. Nello specifico, il lavoro intende rispondere alle seguenti domande:
+
+1. In che misura i due metodi differiscono nella gestione dell'incertezza sulla posizione della mela, sia nelle prime fasi del gioco sia quando il comportamento dell'agente si è stabilizzato?
+2. La scelta dell'azione basata sull'EFE porta il serpente a ricorrere al radar in modo mirato, cioè soprattutto nelle situazioni in cui la sua credenza è incerta?
+3. La PosteriorNet è in grado di raggiungere prestazioni paragonabili a quelle dell'inferenza esplicita, riducendo nel contempo il costo computazionale di ciascun passo, e quale peso ha la fase iniziale di apprendimento?
+
+A partire da queste domande vengono formulate tre ipotesi. Per quanto riguarda la prima, ci si attende che il Metodo Inferenza esplicita + EFE fornisca fin dall'inizio una credenza coerente con le osservazioni, mentre il Metodo Inferenza ammortizzata con PosteriorNet + EFE dovrebbe partire da una credenza poco informativa, caratterizzata da un'entropia elevata, destinata a diventare via via più precisa man mano che l'addestramento procede. Riguardo alla seconda, si suppone che la combinazione tra valore epistemico e valore pragmatico spinga l'EFE a favorire il radar quando le indicazioni dell'olfatto lasciano il serpente nell'incertezza, e a preferire invece gli spostamenti quando la credenza è già concentrata su una direzione. Per la terza, infine, si ipotizza che, una volta superata la fase di apprendimento, la PosteriorNet ottenga prestazioni vicine a quelle del Metodo Inferenza esplicita + EFE entro un margine misurabile, con un costo per passo inferiore, dato che l'aggiornamento esplicito viene sostituito da una sola forward-pass.
