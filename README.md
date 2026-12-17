@@ -32,7 +32,9 @@ Il punto di partenza del lavoro è la tesi Structural Inductive Biases per la cy
 
 Allo scopo di rendere osservabile il comportamento dell'agente, questo schema è stato trasferito in un gioco, e la scelta è ricaduta su Snake per diverse ragioni. Si tratta anzitutto di un gioco ampiamente conosciuto, il che consente all'osservatore di concentrarsi sulle decisioni dell'agente senza dover apprendere regole nuove. Il gioco si svolge inoltre su una griglia con mosse discrete, una caratteristica che si adatta bene a un modello con stati e azioni discreti come quello della tesi di riferimento. Infine, Snake si presta in modo naturale a un problema di osservabilità parziale: è sufficiente impedire al serpente di vedere la mela perché il gioco diventi un problema di inferenza, nel quale l'agente deve stimare la posizione del proprio obiettivo.
 
-Nel gioco, dunque, il serpente **non vede la mela** e per localizzarla dispone di due sensori: **un olfatto**, sempre attivo ma poco affidabile, e **un radar**, molto preciso ma utilizzabile soltanto su richiesta e a fronte di un consumo di energia. La [Tabella 1.1](#tabella-11) riporta la corrispondenza tra gli elementi del caso di studio del drone e quelli del gioco.
+Nel gioco, dunque, il serpente **non vede la mela** e per localizzarla dispone di due sensori: **un olfatto**, sempre attivo ma poco affidabile, e **un radar**, molto preciso ma utilizzabile soltanto su richiesta e a fronte di un consumo di energia. 
+
+La [Tabella 1.1](#tabella-11) riporta la corrispondenza tra gli elementi del caso di studio del drone e quelli del gioco.
 
 <a id="tabella-11"></a>
 
