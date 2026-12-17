@@ -232,4 +232,4 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 
 ### 2.1 Notazione
 
-l $$p(s_{t+1} \mid s_{1:t}, a_{1:t}) = p(s_{t+1} \mid s_t, a_t) \qquad\qquad p(o_t \mid s_{1:t}) = p(o_t \mid s_t)$$
+l p(o_t \mid s_t) = A_{\text{olf}}[o^{\text{olf}}_t][s_t] \cdot A_{\text{rad}}[o^{\text{rad}}_t][s_t]^{\,m_t}$$
