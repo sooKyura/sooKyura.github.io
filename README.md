@@ -178,7 +178,7 @@ Gli elementi che i due metodi condividono e quelli che li differenziano sono ria
 | Conoscenze richieste a priori | modello completo di osservazioni e transizioni | struttura della rete e dati di addestramento |
 | Fase di apprendimento | assente | presente, online durante il gioco |
 | Interpretabilità | elevata | ridotta |
-| Selezione dell'azione | EFE (comune) | EFE (comune) |
+| Selezione dell'azione | EFE  | EFE  |
 | Osservazioni, azioni e vincoli | comuni | comuni |
 
 *Tabella 1.3 – Confronto sintetico tra i due metodi*
