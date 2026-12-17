@@ -232,4 +232,4 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 
 ### 2.1 Notazione
 
-l $o^{\text{olf}}_t \in S$
+l , presente solo quando la maschera $m_t \in \{0, 1\}$ vale 1. La terza è l'azione a_t, scelta dall'agente nell'insieme A = \{\text{su},\ \text{giù},\ \text{sinistra},\ \text{destra},\ \text{radar}\}$ e applicata al mondo per mezzo dell'attuatore.
