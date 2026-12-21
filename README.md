@@ -291,7 +291,7 @@ I due sensori condividono la stessa struttura. La direzione corretta viene segna
 | **sinistra** | 0,15 | 0,15 | 0,55 | 0,15 |
 | **destra** | 0,15 | 0,15 | 0,15 | 0,55 |
 
-*Tabella 2.2 – Matrice di likelihood dell'olfatto $`A_{\text{olf}}`$*
+*Tabella 2.2 – Matrice di likelihood dell'olfatto A<sub>olf</sub>*
 
 La matrice del radar, $A_{\text{rad}}$, ha la medesima forma, ma con 0,95 sulla diagonale e circa 0,017 negli altri elementi. Il confronto tra le due mostra con chiarezza il diverso peso dei sensori: una lettura dell'olfatto modifica la credenza solo in misura limitata, mentre una lettura del radar è sufficiente a concentrarla quasi del tutto su una direzione.
 
