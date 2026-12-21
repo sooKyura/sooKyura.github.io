@@ -324,7 +324,7 @@ Il radar non dispone di una propria matrice di transizione. Quando viene attivat
 
 A partire dalla credenza del passo precedente, le matrici di transizione permettono di calcolare il prior predittivo, cioè la previsione della posizione della mela formulata prima di ricevere la nuova osservazione:
 
-$$q(s_t \mid a_{t-1}) = \sum_{s_{t-1}} B_{a_{t-1}}[s_t][s_{t-1}] \; q(s_{t-1})$$
+$$q(s_t \mid a_{t-1}) = \sum_{s_{t-1}} B_{a_{t-1}}[s_t][s_{t-1}] \ q(s_{t-1})$$
 
 Queste matrici costituiscono comunque un'approssimazione. Nel gioco la direzione della mela cambia in modo deterministico, in funzione della distanza effettiva tra la testa e la mela; l'agente, però, questa distanza non la conosce, e le probabilità contenute nelle matrici esprimono proprio la sua incertezza al riguardo.
 
