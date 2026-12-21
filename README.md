@@ -229,7 +229,43 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 
 ## Capitolo 2: Formalizzazione: modello generativo, VFE ed EFE 
 
-
 ### 2.1 Notazione
 
+Prima di descrivere il modello generativo è opportuno fissare la notazione che verrà utilizzata nel corso del capitolo. Le variabili sono le stesse già introdotte in termini descrittivi nella [sezione 1.3](#13-variabili-del-problema-stato-nascosto-osservazioni-azioni); in questa sede vengono definite in modo formale, così da poterle impiegare nella costruzione del modello e nel calcolo della VFE e dell'EFE.
+
+Il gioco viene trattato come un processo a tempo discreto, nel quale ogni passo coincide con un movimento del serpente e viene indicato con $t = 1, \dots, T$. A ciascun passo sono associate tre variabili. La prima è lo stato nascosto $s_t$, che rappresenta la direzione della mela rispetto alla testa del serpente e assume valori nell'insieme $S = \{\text{su},\ \text{giù},\ \text{sinistra},\ \text{destra}\}$; come già osservato, l'agente non ha modo di conoscerlo direttamente. La seconda è l'osservazione $o_t$, formata dalla lettura dell'olfatto $o^{\text{olf}}_t \in S$, sempre disponibile, e da quella del radar $o^{\text{rad}}_t \in S$, presente solo quando la maschera $m_t \in \{0, 1\}$ vale 1. La terza è l'azione $a_t$, scelta dall'agente nell'insieme $A = \{\text{su},\ \text{giù},\ \text{sinistra},\ \text{destra},\ \text{radar}\}$ e applicata al mondo per mezzo dell'attuatore.
+
+Non potendo osservare lo stato, l'agente ne conserva una stima sotto forma di distribuzione di probabilità sui quattro valori possibili. Questa distribuzione, indicata con $q(s_t)$, prende il nome di credenza e approssima il posterior $p(s_t \mid o_{1:t}, a_{1:t-1})$. Si tratta della grandezza su cui si fonda l'intero funzionamento dell'agente: è oggetto dell'inferenza, che la aggiorna minimizzando la Variational Free Energy, ed è il punto di partenza della decisione, che si basa sul calcolo dell'Expected Free Energy. All'inizio di ogni ricerca, cioè quando parte una nuova partita o quando la mela viene riposizionata, l'agente non ha alcuna indicazione sulla posizione dell'obiettivo, e la credenza coincide con il prior iniziale $D$, che distribuisce la probabilità in parti uguali tra le quattro direzioni:
+
+$$q(s) = D = \left(\tfrac{1}{4},\ \tfrac{1}{4},\ \tfrac{1}{4},\ \tfrac{1}{4}\right)$$
+
+Come di consueto, si assume poi che il processo abbia una struttura markoviana. In altre parole, lo stato al passo successivo dipende unicamente dallo stato attuale e dall'azione eseguita, e l'osservazione dipende unicamente dallo stato in cui viene prodotta:
+
+$$p(s_{t+1} \mid s_{1:t}, a_{1:t}) = p(s_{t+1} \mid s_t, a_t) \qquad\qquad p(o_t \mid s_{1:t}) = p(o_t \mid s_t)$$
+
+Grazie a questa ipotesi il modello generativo può essere scomposto in componenti semplici, presentate nella sezione 2.2, e le quantità di interesse possono essere calcolate passo per passo, senza dover tenere conto dell'intera storia del gioco.
+
+Resta da chiarire il trattamento del radar. Quando l'agente sceglie questa azione il serpente continua a muoversi nella direzione che stava già seguendo, e dal punto di vista della dinamica ciò che conta è proprio questo spostamento. Per tale ragione, nelle matrici di transizione l'azione radar viene ricondotta alla mossa corrispondente alla direzione attuale del serpente.
+
+I simboli introdotti sono riassunti nella [Tabella 2.1](#tabella-21).
+
+<a id="tabella-21"></a>
+
+| Simbolo | Significato |
+|---|---|
+| $t$ | passo del gioco |
+| $s_t$ | stato nascosto: direzione della mela rispetto alla testa |
+| $S$ | insieme dei quattro stati possibili |
+| $o_t$ | osservazione al passo $t$ |
+| $o^{\text{olf}}_t$, $o^{\text{rad}}_t$ | lettura dell'olfatto e del radar |
+| $m_t$ | maschera del radar: 1 se la lettura è presente, 0 altrimenti |
+| $a_t$ | azione scelta al passo $t$ |
+| $A$ | insieme delle cinque azioni possibili |
+| $q(s_t)$ | credenza dell'agente sullo stato |
+| $D$ | prior iniziale, uniforme sui quattro stati |
+| $p(o_t \mid s_t)$ | likelihood, descritta dalle matrici A (sezione 2.2.1) |
+| $p(s_{t+1} \mid s_t, a_t)$ | modello di transizione, descritto dalle matrici B (sezione 2.2.2) |
+| $p_C(o)$ | preferenze dell'agente sulle osservazioni (sezione 2.2.3) |
+
+*Tabella 2.1 – Notazione utilizzata nel Capitolo 2*
 
