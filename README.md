@@ -127,9 +127,9 @@ Il serpente perde la partita quando la sua testa urta un muro, un ostacolo o una
 
 Va sottolineato che tutte queste regole appartengono al mondo e non all'agente. Il modello generativo del serpente descrive soltanto la direzione della mela e il modo in cui questa cambia a seguito delle mosse, senza alcuna rappresentazione di ostacoli, muri o lunghezza del corpo. Questi elementi entrano in gioco solamente attraverso i vincoli fisici che l'attuatore applica dopo la decisione, come visto nella [sezione 1.2](#12-architettura-del-sistema-e-ciclo-di-interazione). Di conseguenza il confronto tra i due metodi riguarda unicamente il modo in cui l'agente stima la posizione della mela, mentre le difficoltà poste dall'ambiente sono identiche per entrambi.
 
-I parametri del gioco sono riassunti nella [Tabella 1.2](#tabella-12).
+I parametri del gioco sono riassunti nella [Tabella 1.4](#tabella-14).
 
-<a id="tabella-12"></a>
+<a id="tabella-14"></a>
 
 | Parametro | Valore |
 |---|---|
@@ -145,7 +145,7 @@ I parametri del gioco sono riassunti nella [Tabella 1.2](#tabella-12).
 | Costo del radar | 1 unità di energia |
 | Energia recuperata per ogni mela | 5 |
 
-*Tabella 1.2 – Parametri del gioco*
+*Tabella 1.4 – Parametri del gioco*
 
 
 ### 1.5 Metodi a confronto (overview) 
@@ -169,9 +169,9 @@ L'addestramento avviene in modo supervisionato durante il gioco stesso. La direz
 
 #### Sintesi del confronto
 
-Gli elementi che i due metodi condividono e quelli che li differenziano sono riassunti nella [Tabella 1.3](#tabella-13).
+Gli elementi che i due metodi condividono e quelli che li differenziano sono riassunti nella [Tabella 1.5](#tabella-15).
 
-<a id="tabella-13"></a>
+<a id="tabella-15"></a>
 
 | | Metodo Inferenza esplicita | Metodo Inferenza ammortizzata |
 |---|---|---|
@@ -182,7 +182,7 @@ Gli elementi che i due metodi condividono e quelli che li differenziano sono ria
 | Selezione dell'azione | EFE  | EFE  |
 | Osservazioni, azioni e vincoli | comuni | comuni |
 
-*Tabella 1.3 – Confronto sintetico tra i due metodi*
+*Tabella 1.5 – Confronto sintetico tra i due metodi*
 
 
 ### 1.6 Domande di ricerca e ipotesi
@@ -212,9 +212,9 @@ L'ultimo gruppo, infine, è legato soprattutto al confronto con la PosteriorNet.
 
 Tutte le grandezze vengono calcolate direttamente nel browser, nella stessa versione JavaScript del gioco pubblicata nel sito, e memorizzate in un registro con una riga per ogni passo. Il registro può essere scaricato in formato CSV tramite un apposito comando dell'interfaccia e raccoglie i dati di entrambi i metodi, distinti da una colonna che indica a quale agente si riferisce ciascuna riga. Gli stessi dati sono riassunti anche nella sezione dei risultati del sito. Qui una serie di grafici mette a confronto i due agenti, mostrando nel tempo le mele mangiate, l'accuratezza della credenza, l'entropia, la VFE, l'uso del radar e la probabilità di attivarlo, mentre una tabella riporta i valori medi di ciascuna metrica. Per raccogliere in poco tempo un numero adeguato di passi, l'interfaccia consente infine di eseguire la simulazione in modalità accelerata, senza attendere l'intervallo tra un passo e l'altro.
 
-Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto nella [Tabella 1.4](#tabella-14).
+Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto nella [Tabella 1.7](#tabella-17).
 
-<a id="tabella-14"></a>
+<a id="tabella-17"></a>
 
 | Gruppo | Metriche | Domanda di ricerca |
 |---|---|---|
@@ -224,7 +224,7 @@ Il legame tra ciascun gruppo di metriche e le domande di ricerca è riassunto ne
 | Andamento del gioco | mele mangiate, passi per mela, KO, punteggio massimo, energia | 3 |
 | Costo e apprendimento | tempo di inferenza per passo, loss della PosteriorNet | 3 |
 
-*Tabella 1.4 – Metriche registrate e domande di ricerca associate*
+*Tabella 1.7 – Metriche registrate e domande di ricerca associate*
 
 
 ## Capitolo 2: Formalizzazione: modello generativo, VFE ed EFE 
@@ -282,7 +282,7 @@ Nella tesi di riferimento le osservazioni erano grandezze continue e la likeliho
 
 I due sensori condividono la stessa struttura. La direzione corretta viene segnalata con una probabilità fissata, mentre la probabilità residua di errore si distribuisce in parti uguali sulle altre tre direzioni. Nel caso dell'olfatto la direzione corretta viene indicata con probabilità 0,55, da cui si ottiene la matrice seguente.
 
-<a id="tabella-22"></a>
+<a id="tabella-221"></a>
 
 | $o$ \ $s$ | su | giù | sinistra | destra |
 |---|---|---|---|---|
@@ -291,7 +291,7 @@ I due sensori condividono la stessa struttura. La direzione corretta viene segna
 | **sinistra** | 0,15 | 0,15 | 0,55 | 0,15 |
 | **destra** | 0,15 | 0,15 | 0,15 | 0,55 |
 
-*Tabella 2.2 – Matrice di likelihood dell'olfatto A<sub>olf</sub>*
+*Tabella 2.2.1 – Matrice di likelihood dell'olfatto A<sub>olf</sub>*
 
 La matrice del radar, $A_{\text{rad}}$, ha la medesima forma, ma con 0,95 sulla diagonale e circa 0,017 negli altri elementi. Il confronto tra le due mostra con chiarezza il diverso peso dei sensori: una lettura dell'olfatto modifica la credenza solo in misura limitata, mentre una lettura del radar è sufficiente a concentrarla quasi del tutto su una direzione.
 
@@ -307,9 +307,9 @@ Il modello di transizione descrive in che modo la direzione della mela cambia do
 
 I valori sono stati ricavati da semplici considerazioni geometriche, distinguendo tre casi a seconda della relazione tra la mossa e la posizione della mela. Quando il serpente si dirige verso la mela, questa rimane con buona probabilità nella stessa direzione (0,85), ma può spostarsi di lato nel momento in cui il serpente si allinea con essa, con probabilità 0,075 per ciascun lato. Quando invece il serpente si muove nel verso opposto, la mela resta con certezza alle sue spalle. Infine, se la mela si trova di lato, continua a trovarsi di lato con probabilità 0,80, mentre nel restante 0,20 dei casi finisce dietro al serpente, perché lo spostamento fa crescere la distanza lungo l'asse del movimento.
 
-La [Tabella 2.3](#tabella-23) riporta, a titolo di esempio, la matrice relativa alla mossa verso destra.
+La [Tabella 2.2.2](#tabella-222) riporta, a titolo di esempio, la matrice relativa alla mossa verso destra.
 
-<a id="tabella-23"></a>
+<a id="tabella-222"></a>
 
 | $s_{t+1}$ \ $s_t$ | su | giù | sinistra | destra |
 |---|---|---|---|---|
@@ -318,7 +318,7 @@ La [Tabella 2.3](#tabella-23) riporta, a titolo di esempio, la matrice relativa 
 | **sinistra** | 0,20 | 0,20 | 1,00 | 0 |
 | **destra** | 0 | 0 | 0 | 0,85 |
 
-*Tabella 2.3 – Matrice di transizione B<sub>destra</sub>*
+*Tabella 2.2.2 – Matrice di transizione B<sub>destra</sub>*
 
 Il radar non dispone di una propria matrice di transizione. Quando viene attivato il serpente continua a muoversi nella direzione che stava già seguendo, e per questo motivo, ai fini della dinamica, l'azione radar viene trattata come la mossa corrispondente alla direzione attuale.
 
@@ -332,9 +332,9 @@ Queste matrici costituiscono comunque un'approssimazione. Nel gioco la direzione
 
 L'ultima componente del modello rappresenta l'obiettivo dell'agente. In linea con l'impostazione dell'Active Inference, tale obiettivo non viene formulato attraverso una ricompensa, ma come una distribuzione di preferenza $p_C(o)$ sulle osservazioni: il serpente desidera percepire la mela davanti a sé, ovvero nella direzione verso cui si sta muovendo.
 
-Le preferenze sono definite in relazione alla mossa eseguita. Per ogni direzione osservata si valuta se la mela verrebbe a trovarsi davanti, di lato o dietro al serpente, e a ciascuna situazione si associa un valore: 0 per la posizione frontale, −1,5 per ciascuno dei due lati e −3 per quella posteriore. Questi valori vengono successivamente normalizzati in modo da ottenere una distribuzione di probabilità a tutti gli effetti, il cui logaritmo è riportato nella [Tabella 2.4](#tabella-24).
+Le preferenze sono definite in relazione alla mossa eseguita. Per ogni direzione osservata si valuta se la mela verrebbe a trovarsi davanti, di lato o dietro al serpente, e a ciascuna situazione si associa un valore: 0 per la posizione frontale, −1,5 per ciascuno dei due lati e −3 per quella posteriore. Questi valori vengono successivamente normalizzati in modo da ottenere una distribuzione di probabilità a tutti gli effetti, il cui logaritmo è riportato nella [Tabella 2.2.3](#tabella-223).
 
-<a id="tabella-24"></a>
+<a id="tabella-223"></a>
 
 | Posizione della mela rispetto alla mossa | $\log p_C(o)$ | $p_C(o)$ |
 |---|---|---|
@@ -342,7 +342,7 @@ Le preferenze sono definite in relazione alla mossa eseguita. Per ogni direzione
 | di lato (ciascuno) | −1,90 | 0,15 |
 | dietro | −3,40 | 0,03 |
 
-*Tabella 2.4 – Preferenze dell'agente sulle osservazioni*
+*Tabella 2.2.3 – Preferenze dell'agente sulle osservazioni*
 
 La decisione, tuttavia, non si basa su osservazioni già ricevute ma sugli stati che l'agente prevede di raggiungere. Per questo motivo a ciascuno stato si associa il valore atteso della log-preferenza, calcolato sulle osservazioni che quello stato produrrebbe attraverso l'olfatto:
 
