@@ -346,7 +346,7 @@ Le preferenze sono definite in relazione alla mossa eseguita. Per ogni direzione
 
 La decisione, tuttavia, non si basa su osservazioni già ricevute ma sugli stati che l'agente prevede di raggiungere. Per questo motivo a ciascuno stato si associa il valore atteso della log-preferenza, calcolato sulle osservazioni che quello stato produrrebbe attraverso l'olfatto:
 
-$$\text{score}(s) = \sum_{o} A_{\text{olf}}[o][s] \; \log p_C(o)$$
+$$\text{score}(s) = \sum_{o} A_{\text{olf}}[o][s] \ \log p_C(o)$$
 
 Il punteggio risulta più alto per gli stati in cui la mela si trova davanti al serpente e costituisce la base del valore pragmatico dell'EFE, illustrato nella sezione 2.4.
 
