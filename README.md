@@ -491,4 +491,6 @@ Nel contesto del gioco, tuttavia, il limite che pesa di più è l'assenza di mem
 C'è infine la questione dei dati. La qualità della credenza dipende da quanti esempi la rete ha potuto osservare, e nelle prime fasi del gioco questi sono ancora pochi, con il risultato che le stime risultano poco affidabili. Come spesso accade ai modelli neurali, inoltre, le probabilità prodotte possono non essere ben calibrate, apparendo più sicure o più incerte di quanto la situazione giustifichi. Per questa ragione, durante gli esperimenti, l'entropia e le altre grandezze inferenziali vengono monitorate anche per il Metodo Inferenza ammortizzata.
 
 
-## Capitolo 3: 
+## Capitolo 3: Implementazione
+
+### 3.1 Struttura del progetto
