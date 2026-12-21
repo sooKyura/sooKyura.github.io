@@ -269,3 +269,84 @@ I simboli introdotti sono riassunti nella [Tabella 2.1](#tabella-21).
 
 *Tabella 2.1 – Notazione utilizzata nel Capitolo 2*
 
+
+### 2.2 Modello generativo del serpente
+
+Il modello generativo rappresenta il modo in cui l'agente si figura il funzionamento del mondo: come evolve la posizione della mela e quali osservazioni ne derivano. Occorre tenerlo distinto dal processo generativo, cioè dal gioco vero e proprio. Il gioco conosce con esattezza la posizione della mela e segue regole deterministiche, mentre il modello generativo è soltanto l'ipotesi che l'agente formula su quel processo, espressa in termini di probabilità. Le due descrizioni non sono necessariamente coincidenti, e la bontà delle decisioni dipende anche da quanto la seconda riesce ad avvicinarsi alla prima.
+
+L'ipotesi markoviana introdotta nella [sezione 2.1](#21-notazione) consente di scomporre il modello in tre parti. La prima è la likelihood $p(o_t \mid s_t)$, che mette in relazione le osservazioni con gli stati; la seconda è il modello di transizione $p(s_{t+1} \mid s_t, a_t)$, che descrive come cambia la direzione della mela dopo una mossa; la terza è costituita dalle preferenze $p_C(o)$, che non dicono nulla sul funzionamento del mondo ma esprimono quali osservazioni l'agente desidera ricevere. Trattandosi di variabili discrete, ognuna di queste componenti si presta a essere rappresentata sotto forma di tabella.
+
+#### 2.2.1 Likelihood: le matrici A di olfatto e radar
+
+Nella tesi di riferimento le osservazioni erano grandezze continue e la likelihood veniva descritta mediante distribuzioni gaussiane. Nel gioco, al contrario, ciascun sensore restituisce una delle quattro direzioni, e il legame tra osservazioni e stati può essere espresso con una matrice $A$, nella quale l'elemento $A[o][s]$ indica la probabilità di osservare la direzione $o$ quando la mela si trova nella direzione $s$.
+
+I due sensori condividono la stessa struttura. La direzione corretta viene segnalata con una probabilità fissata, mentre la probabilità residua di errore si distribuisce in parti uguali sulle altre tre direzioni. Nel caso dell'olfatto la direzione corretta viene indicata con probabilità 0,55, da cui si ottiene la matrice seguente.
+
+<a id="tabella-22"></a>
+
+| $o$ \ $s$ | su | giù | sinistra | destra |
+|---|---|---|---|---|
+| **su** | 0,55 | 0,15 | 0,15 | 0,15 |
+| **giù** | 0,15 | 0,55 | 0,15 | 0,15 |
+| **sinistra** | 0,15 | 0,15 | 0,55 | 0,15 |
+| **destra** | 0,15 | 0,15 | 0,15 | 0,55 |
+
+*Tabella 2.2 – Matrice di likelihood dell'olfatto $A_{\text{olf}}$*
+
+La matrice del radar, $A_{\text{rad}}$, ha la medesima forma, ma con 0,95 sulla diagonale e circa 0,017 negli altri elementi. Il confronto tra le due mostra con chiarezza il diverso peso dei sensori: una lettura dell'olfatto modifica la credenza solo in misura limitata, mentre una lettura del radar è sufficiente a concentrarla quasi del tutto su una direzione.
+
+Dato lo stato, le letture dei due sensori vengono considerate indipendenti, per cui la likelihood complessiva è il prodotto dei due contributi. La maschera $m_t$ fa sì che il radar intervenga soltanto quando la sua lettura è disponibile:
+
+$$p(o_t \mid s_t) = A_{\text{olf}}[o^{\text{olf}}_t][s_t] \cdot A_{\text{rad}}[o^{\text{rad}}_t][s_t]^{\,m_t}$$
+
+Se $m_t = 0$, il fattore relativo al radar vale 1 e non incide sul risultato. Nel codice la likelihood viene calcolata come somma dei logaritmi dei due termini e limitata inferiormente da un valore molto piccolo, accorgimento che evita gli errori numerici legati a probabilità troppo vicine a zero.
+
+#### 2.2.2 Transizioni: le matrici B delle mosse
+
+Il modello di transizione descrive in che modo la direzione della mela cambia dopo una mossa del serpente. A ciascuna delle quattro mosse è associata una matrice $B_a$, il cui elemento $B_a[i][j]$ esprime la probabilità che la mela si trovi nella direzione $i$ al passo successivo, sapendo che si trovava nella direzione $j$ e che il serpente ha compiuto la mossa $a$. Ogni colonna della matrice somma a 1.
+
+I valori sono stati ricavati da semplici considerazioni geometriche, distinguendo tre casi a seconda della relazione tra la mossa e la posizione della mela. Quando il serpente si dirige verso la mela, questa rimane con buona probabilità nella stessa direzione (0,85), ma può spostarsi di lato nel momento in cui il serpente si allinea con essa, con probabilità 0,075 per ciascun lato. Quando invece il serpente si muove nel verso opposto, la mela resta con certezza alle sue spalle. Infine, se la mela si trova di lato, continua a trovarsi di lato con probabilità 0,80, mentre nel restante 0,20 dei casi finisce dietro al serpente, perché lo spostamento fa crescere la distanza lungo l'asse del movimento.
+
+La [Tabella 2.3](#tabella-23) riporta, a titolo di esempio, la matrice relativa alla mossa verso destra.
+
+<a id="tabella-23"></a>
+
+| $s_{t+1}$ \ $s_t$ | su | giù | sinistra | destra |
+|---|---|---|---|---|
+| **su** | 0,80 | 0 | 0 | 0,075 |
+| **giù** | 0 | 0,80 | 0 | 0,075 |
+| **sinistra** | 0,20 | 0,20 | 1,00 | 0 |
+| **destra** | 0 | 0 | 0 | 0,85 |
+
+*Tabella 2.3 – Matrice di transizione $B_{\text{destra}}$*
+
+Il radar non dispone di una propria matrice di transizione. Quando viene attivato il serpente continua a muoversi nella direzione che stava già seguendo, e per questo motivo, ai fini della dinamica, l'azione radar viene trattata come la mossa corrispondente alla direzione attuale.
+
+A partire dalla credenza del passo precedente, le matrici di transizione permettono di calcolare il prior predittivo, cioè la previsione della posizione della mela formulata prima di ricevere la nuova osservazione:
+
+$$q(s_t \mid a_{t-1}) = \sum_{s_{t-1}} B_{a_{t-1}}[s_t][s_{t-1}] \; q(s_{t-1})$$
+
+Queste matrici costituiscono comunque un'approssimazione. Nel gioco la direzione della mela cambia in modo deterministico, in funzione della distanza effettiva tra la testa e la mela; l'agente, però, questa distanza non la conosce, e le probabilità contenute nelle matrici esprimono proprio la sua incertezza al riguardo.
+
+#### 2.2.3 Preferenze: sentire la mela davanti
+
+L'ultima componente del modello rappresenta l'obiettivo dell'agente. In linea con l'impostazione dell'Active Inference, tale obiettivo non viene formulato attraverso una ricompensa, ma come una distribuzione di preferenza $p_C(o)$ sulle osservazioni: il serpente desidera percepire la mela davanti a sé, ovvero nella direzione verso cui si sta muovendo.
+
+Le preferenze sono definite in relazione alla mossa eseguita. Per ogni direzione osservata si valuta se la mela verrebbe a trovarsi davanti, di lato o dietro al serpente, e a ciascuna situazione si associa un valore: 0 per la posizione frontale, −1,5 per ciascuno dei due lati e −3 per quella posteriore. Questi valori vengono successivamente normalizzati in modo da ottenere una distribuzione di probabilità a tutti gli effetti, il cui logaritmo è riportato nella [Tabella 2.4](#tabella-24).
+
+<a id="tabella-24"></a>
+
+| Posizione della mela rispetto alla mossa | $\log p_C(o)$ | $p_C(o)$ |
+|---|---|---|
+| davanti | −0,40 | 0,67 |
+| di lato (ciascuno) | −1,90 | 0,15 |
+| dietro | −3,40 | 0,03 |
+
+*Tabella 2.4 – Preferenze dell'agente sulle osservazioni*
+
+La decisione, tuttavia, non si basa su osservazioni già ricevute ma sugli stati che l'agente prevede di raggiungere. Per questo motivo a ciascuno stato si associa il valore atteso della log-preferenza, calcolato sulle osservazioni che quello stato produrrebbe attraverso l'olfatto:
+
+$$\text{score}(s) = \sum_{o} A_{\text{olf}}[o][s] \; \log p_C(o)$$
+
+Il punteggio risulta più alto per gli stati in cui la mela si trova davanti al serpente e costituisce la base del valore pragmatico dell'EFE, illustrato nella sezione 2.4.
+
