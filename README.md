@@ -357,13 +357,13 @@ Nell'Active Inference il processo di inferenza viene descritto attraverso la Var
 
 $$F_t = D_{KL}\big[q(s_t) \ \Vert\  q(s_t \mid a_{t-1})\big] - \mathbb{E}_{q}\big[\ln p(o_t \mid s_t)\big]$$
 
-Con soli quattro stati possibili, il posterior esatto si ottiene senza alcuna difficoltà applicando il teorema di Bayes, che è esattamente quanto fa il Metodo A. In questo caso la credenza coincide con il posterior vero, la distanza tra le due si annulla e la VFE si riduce alla sorpresa dell'osservazione, $-\ln p(o_t)$. Diverso è il caso del Metodo B, nel quale la credenza è fornita dalla rete neurale e può non coincidere con il posterior esatto: la VFE incorpora allora anche questa differenza e, a parità di osservazioni, non può risultare inferiore a quella del Metodo A. In entrambi i casi la VFE viene registrata come indicatore diagnostico, che per il primo metodo descrive quanto le osservazioni siano sorprendenti per il modello e per il secondo segnala, in aggiunta, quanto la stima della rete si discosti da quella ottimale.
+Con soli quattro stati possibili, il posterior esatto si ottiene senza alcuna difficoltà applicando il teorema di Bayes, che è esattamente quanto fa il Metodo Inferenza esplicita. In questo caso la credenza coincide con il posterior vero, la distanza tra le due si annulla e la VFE si riduce alla sorpresa dell'osservazione, $-\ln p(o_t)$. Diverso è il caso del Metodo Inferenza ammortizzata, nel quale la credenza è fornita dalla rete neurale e può non coincidere con il posterior esatto: la VFE incorpora allora anche questa differenza e, a parità di osservazioni, non può risultare inferiore a quella del Metodo Inferenza esplicita. In entrambi i casi la VFE viene registrata come indicatore diagnostico, che per il primo metodo descrive quanto le osservazioni siano sorprendenti per il modello e per il secondo segnala, in aggiunta, quanto la stima della rete si discosti da quella ottimale.
 
 #### 2.3.1 Accuracy e complexity
 
 Per interpretare i risultati sperimentali è utile scomporre la VFE in due termini:
 
-$$F_t = \underbrace{D_{KL}\big[q(s_t) \;\Vert\; q(s_t \mid a_{t-1})\big]}_{\text{complexity}} \;-\; \underbrace{\mathbb{E}_{q}\big[\ln p(o_t \mid s_t)\big]}_{\text{accuracy}}$$
+$$F_t = \underbrace{D_{KL}\big[q(s_t) \ \Vert\  q(s_t \mid a_{t-1})\big]}_{\text{complexity}} \ -\  \underbrace{\mathbb{E}_{q}\big[\ln p(o_t \mid s_t)\big]}_{\text{accuracy}}$$
 
 Il primo termine, la complexity, indica quanto la credenza aggiornata si sia allontanata dal prior predittivo, e quindi quanto l'agente abbia dovuto rivedere la previsione formulata dopo l'ultima mossa. Nel gioco aumenta soprattutto quando un'osservazione contraddice ciò che l'agente si aspettava, come succede quando il radar segnala una direzione diversa da quella ritenuta più probabile.
 
