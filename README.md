@@ -350,3 +350,50 @@ $$\text{score}(s) = \sum_{o} A_{\text{olf}}[o][s] \ \log p_C(o)$$
 
 Il punteggio risulta più alto per gli stati in cui la mela si trova davanti al serpente e costituisce la base del valore pragmatico dell'EFE, illustrato nella sezione 2.4.
 
+
+### 2.3 Variational Free Energy (VFE)
+
+Nell'Active Inference il processo di inferenza viene descritto attraverso la Variational Free Energy. Questa grandezza esprime quanto bene la credenza $q(s_t)$ riesca a rendere conto dell'osservazione appena ricevuta, ma tiene conto anche di quanto la credenza si sia dovuta allontanare da ciò che l'agente si aspettava prima di osservare. Nel gioco la VFE viene calcolata a ogni passo combinando tre elementi già incontrati: la credenza aggiornata $q(s_t)$, il prior predittivo $q(s_t \mid a_{t-1})$ descritto nella [sezione 2.2.2](#222-transizioni-le-matrici-b-delle-mosse) e la likelihood $p(o_t \mid s_t)$ della [sezione 2.2.1](#221-likelihood-le-matrici-a-di-olfatto-e-radar). La sua forma operativa è la seguente:
+
+$$F_t = D_{KL}\big[q(s_t) \;\Vert\; q(s_t \mid a_{t-1})\big] - \mathbb{E}_{q}\big[\ln p(o_t \mid s_t)\big]$$
+
+Con soli quattro stati possibili, il posterior esatto si ottiene senza alcuna difficoltà applicando il teorema di Bayes, che è esattamente quanto fa il Metodo A. In questo caso la credenza coincide con il posterior vero, la distanza tra le due si annulla e la VFE si riduce alla sorpresa dell'osservazione, $-\ln p(o_t)$. Diverso è il caso del Metodo B, nel quale la credenza è fornita dalla rete neurale e può non coincidere con il posterior esatto: la VFE incorpora allora anche questa differenza e, a parità di osservazioni, non può risultare inferiore a quella del Metodo A. In entrambi i casi la VFE viene registrata come indicatore diagnostico, che per il primo metodo descrive quanto le osservazioni siano sorprendenti per il modello e per il secondo segnala, in aggiunta, quanto la stima della rete si discosti da quella ottimale.
+
+#### 2.3.1 Accuracy e complexity
+
+Per interpretare i risultati sperimentali è utile scomporre la VFE in due termini:
+
+$$F_t = \underbrace{D_{KL}\big[q(s_t) \;\Vert\; q(s_t \mid a_{t-1})\big]}_{\text{complexity}} \;-\; \underbrace{\mathbb{E}_{q}\big[\ln p(o_t \mid s_t)\big]}_{\text{accuracy}}$$
+
+Il primo termine, la complexity, indica quanto la credenza aggiornata si sia allontanata dal prior predittivo, e quindi quanto l'agente abbia dovuto rivedere la previsione formulata dopo l'ultima mossa. Nel gioco aumenta soprattutto quando un'osservazione contraddice ciò che l'agente si aspettava, come succede quando il radar segnala una direzione diversa da quella ritenuta più probabile.
+
+Il secondo termine, l'accuracy, esprime invece quanto l'osservazione risulti plausibile alla luce degli stati in cui l'agente crede. Assume valori elevati quando i sensori confermano la credenza e si riduce quando le loro indicazioni sono difficilmente conciliabili con essa. Dal momento che entra nella VFE con il segno negativo, un'accuracy più alta corrisponde a una free energy più bassa.
+
+Esaminare i due termini separatamente consente di distinguere situazioni che la sola VFE confonderebbe. Se la credenza cambia perché i dati lo giustificano, la complexity cresce mentre l'accuracy resta buona; se invece l'osservazione è poco compatibile con il modello, è l'accuracy a diminuire, trascinando verso l'alto la VFE.
+
+#### 2.3.2 Entropia della credenza
+
+Oltre alla VFE, l'incertezza dell'agente può essere misurata in modo diretto tramite l'entropia della credenza:
+
+$$H\big[q(s_t)\big] = -\sum_{s} q(s_t) \ln q(s_t)$$
+
+L'entropia è massima, e vale $\ln 4 \approx 1{,}39$, quando la credenza è distribuita in modo uniforme sulle quattro direzioni, come avviene all'inizio di ogni ricerca; tende invece a zero quando la credenza si concentra su una sola direzione. Nel gioco si rivela una misura particolarmente eloquente, perché mostra con chiarezza la differenza tra i due sensori: con il solo olfatto la credenza rimane piuttosto diffusa, mentre dopo una lettura del radar l'entropia cala bruscamente.
+
+Pur essendo entrambe legate all'incertezza, entropia e complexity misurano aspetti diversi. La complexity confronta la credenza con il prior predittivo e descrive quindi un cambiamento; l'entropia si limita a misurare quanto la credenza sia dispersa in un certo istante. È osservando queste grandezze insieme alla VFE che si ottiene un quadro completo del comportamento inferenziale dell'agente.
+
+#### Un esempio numerico
+
+Per rendere concrete queste definizioni si può considerare il primo passo successivo al riposizionamento della mela. La credenza parte dal prior uniforme, l'olfatto segnala la direzione "destra" e il radar non è attivo. Applicando il teorema di Bayes si ottiene una credenza che assegna 0,55 alla direzione "destra" e 0,15 a ciascuna delle altre tre, da cui derivano i valori riportati nella [Tabella 2.3](#tabella-23).
+
+<a id="tabella-23"></a>
+
+| Grandezza | Valore |
+|---|---|
+| Complexity | 0,20 |
+| Accuracy | −1,18 |
+| VFE | 1,39 |
+| Entropia della credenza | 1,18 |
+
+*Tabella 2.3 – Grandezze inferenziali al primo passo di una ricerca*
+
+Il valore della VFE è pari a $\ln 4$, cioè alla sorpresa di un'osservazione che, partendo da una credenza uniforme, aveva probabilità $1/4$ di verificarsi. L'entropia passa dal valore massimo di 1,39 a 1,18: l'olfatto ha offerto un primo indizio, ma l'agente resta ancora piuttosto incerto, ed è proprio in situazioni come questa che diventa conveniente ricorrere al radar.
