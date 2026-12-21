@@ -454,3 +454,38 @@ Per vedere il criterio all'opera conviene osservare i valori calcolati dall'agen
 *Tabella 2.4 – Information gain, guadagno pragmatico ed EFE delle cinque azioni in due situazioni*
 
 Quando la credenza è incerta, l'information gain del radar supera di gran lunga quello delle mosse e riesce a compensarne il costo: il radar diventa l'azione con l'EFE più bassa e l'agente sceglie di informarsi, con una probabilità del 96%. Quando invece la credenza è già concentrata, resta poco da scoprire e l'information gain del radar diminuisce, mentre la mossa verso destra acquista valore pragmatico; è quindi quest'ultima a essere scelta, con una probabilità del 95%. Uno stesso criterio dà così luogo a comportamenti diversi in base a quanto l'agente sa, senza che occorra fissare in anticipo una regola su quando ricorrere al radar.
+
+
+### 2.5 Inferenza ammortizzata: PosteriorNet
+
+Per l'inferenza esplicita del Metodo A non servono strumenti diversi da quelli già presentati, dal momento che si tratta semplicemente di applicare il teorema di Bayes al modello generativo descritto nella [sezione 2.2](#22-modello-generativo-del-serpente). L'inferenza ammortizzata del Metodo B introduce invece alcuni elementi nuovi, a cui è dedicata questa sezione.
+
+Il principio su cui si fonda è quello di rinunciare all'aggiornamento bayesiano ripetuto a ogni passo e di affidarsi a una funzione appresa, capace di restituire direttamente la credenza a partire dai dati disponibili. L'aggettivo "ammortizzata" fa riferimento proprio a questo: il costo dell'inferenza viene in buona parte anticipato nella fase di apprendimento, e una volta addestrata la funzione fornisce la credenza con un solo calcolo, senza dover combinare in modo esplicito prior e likelihood. In questo lavoro tale funzione è una rete neurale, chiamata PosteriorNet, i cui parametri sono indicati con $\theta$:
+
+$$q_\theta(s_t \mid o_t, a_{t-1}) = \text{softmax}\big(f_\theta(x_t)\big)$$
+
+La rete $f_\theta$ produce un valore per ciascuna delle quattro direzioni, che la softmax converte in una distribuzione di probabilità. In ingresso riceve il vettore $x_t$, nel quale sono raccolte le informazioni di cui l'agente dispone al passo corrente: la lettura dell'olfatto, quella del radar quando c'è, la maschera $m_t$ che ne segnala la presenza e la mossa compiuta al passo precedente. Letture e mossa sono espresse in codifica one-hot, cioè come vettori con un unico elemento pari a 1 e tutti gli altri pari a 0, e quando il radar non ha letto il vettore corrispondente è formato da soli zeri. Nel complesso l'ingresso si compone di tredici elementi: quattro per l'olfatto, quattro per il radar, uno per la maschera e quattro per la mossa precedente.
+
+Ne risulta un'architettura di tipo ibrido. A essere subsimbolica è soltanto la parte inferenziale, affidata ai parametri appresi della rete; tutto il resto, dalle matrici di transizione alle preferenze fino alla scelta dell'azione tramite EFE, rimane esplicito, ispezionabile e identico a quello del Metodo A.
+
+#### 2.5.1 Addestramento supervisionato
+
+Poiché il mondo conosce in ogni momento la direzione reale della mela, questa informazione può essere sfruttata come etichetta per addestrare la rete in modo supervisionato. Si vuole che la credenza prodotta dalla rete attribuisca una probabilità alta alla direzione corretta, e questo obiettivo si traduce nella funzione di perdita di cross-entropy:
+
+$$\mathcal{L}(\theta) = -\ln q_\theta(s^\star_t \mid o_t, a_{t-1})$$
+
+Qui $s^\star_t$ indica la direzione in cui si trovava effettivamente la mela quando è stata generata l'osservazione $o_t$. La perdita assume valori bassi se la rete assegna alla direzione corretta una probabilità prossima a 1, e cresce man mano che tale probabilità diminuisce. I parametri vengono aggiornati in modo da ridurla, e l'addestramento si svolge online, mentre il gioco procede.
+
+La direzione reale della mela serve però soltanto all'apprendimento. L'agente non vi ha mai accesso nel momento in cui sceglie l'azione, e la decisione si basa esclusivamente sulla credenza prodotta dalla rete. Grazie a questa separazione il confronto con il Metodo A resta equo, perché entrambi gli agenti prendono le proprie decisioni a partire dalle sole osservazioni.
+
+#### 2.5.2 Assunzioni e limiti
+
+Prima di analizzare il comportamento della PosteriorNet conviene chiarire su quali assunzioni si regge e quali limiti comporta.
+
+Anzitutto, l'addestramento supervisionato presuppone che le etichette siano disponibili. Nel gioco ciò è garantito, perché la posizione della mela è nota al mondo; in un contesto reale come quello del drone, però, un'informazione simile potrebbe mancare, e l'apprendimento andrebbe impostato in forma non supervisionata, per esempio facendo minimizzare alla rete la stessa VFE.
+
+Va poi considerato il cosiddetto amortization gap. La rete è in grado di rappresentare solo le funzioni che la sua architettura e i dati di addestramento le consentono, e la credenza che restituisce può quindi allontanarsi da quella ottimale ottenibile con l'aggiornamento esplicito. Come già osservato nella [sezione 2.3](#23-variational-free-energy-vfe), questo scarto si manifesta in una VFE mediamente più alta di quella del Metodo A.
+
+Nel contesto del gioco, tuttavia, il limite che pesa di più è l'assenza di memoria. La rete stima la credenza guardando soltanto l'osservazione corrente e la mossa precedente, mentre l'aggiornamento bayesiano del Metodo A riparte ogni volta dalla credenza del passo prima e accumula, un passo dopo l'altro, gli indizi raccolti. Nel caso del drone la differenza contava poco, perché spesso una sola osservazione bastava a riconoscere lo stato. Nel gioco le cose stanno diversamente: l'olfatto è corretto appena nel 55% dei casi e una singola lettura non è sufficiente a capire dove si trovi la mela. È quindi lecito aspettarsi che, priva di un meccanismo di memoria, la PosteriorNet non riesca a eguagliare la precisione dell'inferenza esplicita.
+
+C'è infine la questione dei dati. La qualità della credenza dipende da quanti esempi la rete ha potuto osservare, e nelle prime fasi del gioco questi sono ancora pochi, con il risultato che le stime risultano poco affidabili. Come spesso accade ai modelli neurali, inoltre, le probabilità prodotte possono non essere ben calibrate, apparendo più sicure o più incerte di quanto la situazione giustifichi. Per questa ragione, durante gli esperimenti, l'entropia e le altre grandezze inferenziali vengono monitorate anche per il Metodo B.
