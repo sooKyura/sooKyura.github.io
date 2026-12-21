@@ -297,7 +297,7 @@ La matrice del radar, $A_{\text{rad}}$, ha la medesima forma, ma con 0,95 sulla 
 
 Dato lo stato, le letture dei due sensori vengono considerate indipendenti, per cui la likelihood complessiva è il prodotto dei due contributi. La maschera $m_t$ fa sì che il radar intervenga soltanto quando la sua lettura è disponibile:
 
-$$p(o_t \mid s_t) = A_{\text{olf}}[o^{\text{olf}}_t][s_t] \cdot A_{\text{rad}}[o^{\text{rad}}_t][s_t]^{\,m_t}$$
+$$p(o_t \mid s_t) = A_{\text{olf}}[o^{\text{olf}}_t][s_t] \cdot A_{\text{rad}}[o^{\text{rad}}_t][s_t]^{\m_t}$$
 
 Se $m_t = 0$, il fattore relativo al radar vale 1 e non incide sul risultato. Nel codice la likelihood viene calcolata come somma dei logaritmi dei due termini e limitata inferiormente da un valore molto piccolo, accorgimento che evita gli errori numerici legati a probabilità troppo vicine a zero.
 
@@ -318,7 +318,7 @@ La [Tabella 2.3](#tabella-23) riporta, a titolo di esempio, la matrice relativa 
 | **sinistra** | 0,20 | 0,20 | 1,00 | 0 |
 | **destra** | 0 | 0 | 0 | 0,85 |
 
-*Tabella 2.3 – Matrice di transizione $B_{\text{destra}}$*
+*Tabella 2.3 – Matrice di transizione B<sub>destra</sub>*
 
 Il radar non dispone di una propria matrice di transizione. Quando viene attivato il serpente continua a muoversi nella direzione che stava già seguendo, e per questo motivo, ai fini della dinamica, l'azione radar viene trattata come la mossa corrispondente alla direzione attuale.
 
