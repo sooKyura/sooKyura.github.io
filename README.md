@@ -397,3 +397,60 @@ Per rendere concrete queste definizioni si può considerare il primo passo succe
 *Tabella 2.3 – Grandezze inferenziali al primo passo di una ricerca*
 
 Il valore della VFE è pari a $\ln 4$, cioè alla sorpresa di un'osservazione che, partendo da una credenza uniforme, aveva probabilità $1/4$ di verificarsi. L'entropia passa dal valore massimo di 1,39 a 1,18: l'olfatto ha offerto un primo indizio, ma l'agente resta ancora piuttosto incerto, ed è proprio in situazioni come questa che diventa conveniente ricorrere al radar.
+
+
+### 2.4 Expected Free Energy (EFE)
+
+Se la VFE serve all'agente per interpretare ciò che ha già osservato, l'Expected Free Energy guarda in avanti ed è il criterio sulla base del quale l'agente decide che cosa fare. Per ciascuna azione possibile, l'agente immagina le conseguenze che essa produrrebbe e le giudica da due prospettive: l'informazione che gli consentirebbe di ottenere e la misura in cui lo avvicinerebbe alle osservazioni desiderate. A queste due prospettive corrispondono il valore epistemico e il valore pragmatico, dalla cui combinazione si ricava l'EFE di un'azione $a$:
+
+$$G(a) = -\ \text{IG}(a) - \text{PG}(a)$$
+
+Qui $\text{IG}(a)$ rappresenta il guadagno informativo atteso e $\text{PG}(a)$ il guadagno pragmatico. Dato che entrambi compaiono con il segno meno, l'azione preferibile è quella con l'EFE minima, cioè quella che riesce a conciliare nel modo migliore la raccolta di informazione e il raggiungimento dell'obiettivo. In linea con la tesi di riferimento, l'agente considera un orizzonte di un solo passo e confronta quindi le conseguenze immediate delle azioni, senza pianificare sequenze di mosse.
+
+#### 2.4.1 Valore epistemico: l'information gain
+
+Il valore epistemico indica in che misura un'azione possa ridurre l'incertezza dell'agente sulla posizione della mela. Per stimarlo si confronta la credenza che l'agente avrebbe dopo aver ricevuto l'osservazione prodotta dall'azione con quella che aveva prima di riceverla, misurandone la differenza con la divergenza di Kullback-Leibler e facendo la media su tutte le osservazioni possibili:
+
+$$\text{IG}(a) = \mathbb{E}_{o \sim q(o \mid a)}\Big[D_{KL}\big[q(s \mid o, a) \ \Vert\  q(s \mid a)\big]\Big]$$
+
+Il termine $q(s \mid a)$ è il prior predittivo, ossia la previsione sulla posizione della mela dopo l'azione, mentre $q(s \mid o, a)$ è la credenza che risulterebbe dall'osservazione $o$. Quanto più un'osservazione è in grado di modificare la credenza, tanto più cresce la divergenza, e con essa il valore epistemico dell'azione che permette di ottenerla.
+
+Il valore atteso non viene calcolato in forma chiusa ma stimato con il metodo Monte Carlo. Nell'implementazione la procedura viene ripetuta 64 volte: a ogni ripetizione si estrae uno stato plausibile dal prior predittivo e, a partire da esso, un'osservazione generata secondo le matrici di likelihood, nella quale la lettura del radar compare solo se l'azione in esame è proprio il radar. Si calcola poi, con il teorema di Bayes, la credenza che l'agente avrebbe dopo quell'osservazione e la sua divergenza rispetto al prior predittivo. La media dei valori così ottenuti costituisce la stima dell'information gain. Affinché il confronto tra le azioni sia equo, tutte vengono valutate con la stessa sequenza di numeri casuali.
+
+È questo meccanismo a conferire al radar il suo ruolo particolare. Con una semplice mossa l'agente riceve soltanto la lettura dell'olfatto, che modifica appena la credenza; attivando il radar ottiene invece un'osservazione molto più precisa. L'information gain del radar risulta perciò decisamente più alto di quello delle mosse, soprattutto quando la credenza è incerta e un'indicazione affidabile basterebbe a cambiarla in modo radicale.
+
+#### 2.4.2 Valore pragmatico e costo del radar
+
+Il valore pragmatico esprime quanto un'azione porti l'agente verso le osservazioni che preferisce. Si calcola pesando il punteggio $\text{score}(s)$, definito nella [sezione 2.2.3](#223-preferenze-sentire-la-mela-davanti), con la probabilità che dopo l'azione la mela si trovi in ciascuna direzione:
+
+$$\text{PG}(a) = \sum_{s} q(s \mid a) \  \text{score}(s) \ -\  c(a)$$
+
+Il punteggio è riferito alla mossa effettivamente compiuta, per cui un'azione ottiene un valore pragmatico elevato quando, una volta eseguita, l'agente si aspetta di avere la mela davanti a sé.
+
+Il termine $c(a)$ è il costo che l'agente attribuisce all'azione nel momento della decisione. È nullo per le quattro mosse e vale 0,7 per il radar. Non va confuso con il consumo di energia descritto nella [sezione 1.4](#14-le-regole-del-gioco-ostacoli-energia-crescita): l'energia è un vincolo fisico che il mondo impone dopo la decisione, mentre $c(a)$ appartiene al criterio decisionale e rappresenta il prezzo che l'agente è disposto a pagare per informarsi. In sua assenza il radar, che offre sempre un information gain maggiore, verrebbe scelto quasi a ogni passo; grazie a esso, invece, viene preferito soltanto quando l'informazione che fornisce compensa davvero il costo.
+
+#### 2.4.3 Dall'EFE alla scelta dell'azione
+
+Una volta calcolata l'EFE delle cinque azioni, l'agente la converte in una distribuzione di probabilità per mezzo di una softmax con precisione $\gamma$:
+
+$$\pi(a) = \frac{e^{-\gamma\  G(a)}}{\sum_{a'} e^{-\gamma\  G(a')}}$$
+
+Con il valore adottato, $\gamma = 16$, la distribuzione si concentra in larga parte sull'azione di EFE minima. L'azione da eseguire viene quindi scelta in modo deterministico come quella con la probabilità più alta, il che rende il comportamento dell'agente riproducibile e permette di confrontare i due metodi a parità di condizioni. Le probabilità $\pi(a)$ vengono comunque registrate, perché danno un'indicazione di quanto l'agente fosse convinto della scelta compiuta.
+
+#### Un esempio numerico
+
+Per vedere il criterio all'opera conviene osservare i valori calcolati dall'agente in due situazioni, riportati nella [Tabella 2.4](#tabella-24). In entrambe il serpente si sta muovendo verso destra. Nella prima l'olfatto ha appena segnalato la direzione "destra" e la credenza è ancora incerta, con il 55% su "destra" e il 15% su ciascuna delle altre direzioni; nella seconda l'agente è ormai quasi certo che la mela si trovi a destra, con una probabilità del 94%.
+
+<a id="tabella-24"></a>
+
+| Azione | IG (incerto) | PG (incerto) | EFE (incerto) | IG (sicuro) | PG (sicuro) | EFE (sicuro) |
+|---|---|---|---|---|---|---|
+| su | 0,18 | −2,00 | 1,82 | 0,10 | −2,02 | 1,92 |
+| giù | 0,19 | −2,00 | 1,82 | 0,11 | −2,02 | 1,91 |
+| sinistra | 0,15 | −2,19 | 2,04 | 0,03 | −2,46 | 2,44 |
+| destra | 0,18 | −1,75 | 1,56 | 0,09 | −1,44 | **1,35** |
+| radar | 1,09 | −2,45 | **1,36** | 0,61 | −2,14 | 1,53 |
+
+*Tabella 2.4 – Information gain, guadagno pragmatico ed EFE delle cinque azioni in due situazioni*
+
+Quando la credenza è incerta, l'information gain del radar supera di gran lunga quello delle mosse e riesce a compensarne il costo: il radar diventa l'azione con l'EFE più bassa e l'agente sceglie di informarsi, con una probabilità del 96%. Quando invece la credenza è già concentrata, resta poco da scoprire e l'information gain del radar diminuisce, mentre la mossa verso destra acquista valore pragmatico; è quindi quest'ultima a essere scelta, con una probabilità del 95%. Uno stesso criterio dà così luogo a comportamenti diversi in base a quanto l'agente sa, senza che occorra fissare in anticipo una regola su quando ricorrere al radar.
