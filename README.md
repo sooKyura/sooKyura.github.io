@@ -458,7 +458,7 @@ Quando la credenza è incerta, l'information gain del radar supera di gran lunga
 
 ### 2.5 Inferenza ammortizzata: PosteriorNet
 
-Per l'inferenza esplicita del Metodo A non servono strumenti diversi da quelli già presentati, dal momento che si tratta semplicemente di applicare il teorema di Bayes al modello generativo descritto nella [sezione 2.2](#22-modello-generativo-del-serpente). L'inferenza ammortizzata del Metodo B introduce invece alcuni elementi nuovi, a cui è dedicata questa sezione.
+Per il Metodo Inferenza esplicita non servono strumenti diversi da quelli già presentati, dal momento che si tratta semplicemente di applicare il teorema di Bayes al modello generativo descritto nella [sezione 2.2](#22-modello-generativo-del-serpente). Il Metodo Inferenza ammortizzata introduce invece alcuni elementi nuovi, a cui è dedicata questa sezione.
 
 Il principio su cui si fonda è quello di rinunciare all'aggiornamento bayesiano ripetuto a ogni passo e di affidarsi a una funzione appresa, capace di restituire direttamente la credenza a partire dai dati disponibili. L'aggettivo "ammortizzata" fa riferimento proprio a questo: il costo dell'inferenza viene in buona parte anticipato nella fase di apprendimento, e una volta addestrata la funzione fornisce la credenza con un solo calcolo, senza dover combinare in modo esplicito prior e likelihood. In questo lavoro tale funzione è una rete neurale, chiamata PosteriorNet, i cui parametri sono indicati con $\theta$:
 
@@ -466,7 +466,7 @@ $$q_\theta(s_t \mid o_t, a_{t-1}) = \text{softmax}\big(f_\theta(x_t)\big)$$
 
 La rete $f_\theta$ produce un valore per ciascuna delle quattro direzioni, che la softmax converte in una distribuzione di probabilità. In ingresso riceve il vettore $x_t$, nel quale sono raccolte le informazioni di cui l'agente dispone al passo corrente: la lettura dell'olfatto, quella del radar quando c'è, la maschera $m_t$ che ne segnala la presenza e la mossa compiuta al passo precedente. Letture e mossa sono espresse in codifica one-hot, cioè come vettori con un unico elemento pari a 1 e tutti gli altri pari a 0, e quando il radar non ha letto il vettore corrispondente è formato da soli zeri. Nel complesso l'ingresso si compone di tredici elementi: quattro per l'olfatto, quattro per il radar, uno per la maschera e quattro per la mossa precedente.
 
-Ne risulta un'architettura di tipo ibrido. A essere subsimbolica è soltanto la parte inferenziale, affidata ai parametri appresi della rete; tutto il resto, dalle matrici di transizione alle preferenze fino alla scelta dell'azione tramite EFE, rimane esplicito, ispezionabile e identico a quello del Metodo A.
+Ne risulta un'architettura di tipo ibrido. A essere subsimbolica è soltanto la parte inferenziale, affidata ai parametri appresi della rete; tutto il resto, dalle matrici di transizione alle preferenze fino alla scelta dell'azione tramite EFE, rimane esplicito, ispezionabile e identico a quello del Metodo Inferenza esplicita.
 
 #### 2.5.1 Addestramento supervisionato
 
